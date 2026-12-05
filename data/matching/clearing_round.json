@@ -1,0 +1,97 @@
+{
+  "exercise_id": "2185",
+  "feature": "离线修缮账 · 新增配捐清算",
+  "round_id": "MATCH-CLEAR-20261205",
+  "business_date": "2026-12-05",
+  "timezone": "+08:00",
+  "unit": "MV",
+  "unit_label": "配捐值（题面所称“值”，虚构记账单位；与 2184 的 CU 分层，互不换算）",
+  "cabinet_no": "MATCH-CAB-2185",
+  "selected_service": "renovote.matching.MatchingClearingService",
+  "clearing_policy": "batch_split_after_last_evidence",
+  "policy_text": "所选服务采用“等一天内后一段凭据入链后，在批次内分账”：排水末笔收款午后 15:40 才入链，且排水只有足额才可向指定队转入，故以 18:00 为批次截止，汇总围墙/排水两段经核净付款，再按各捐方用途、结算截止与最多实拨数额分账；“随到随拨”另由 streaming_preview 给出同口径轨迹，不是第二套清算。",
+  "batch_cutoff_at": "2026-12-05T18:00:00+08:00",
+  "settlement_deadline": "2026-12-05T23:59:59+08:00",
+  "pool": {
+    "pool_id": "POOL-MATCH-20261205",
+    "name": "两家捐方同时承诺的当日合计配捐盘",
+    "committed_total": 12,
+    "valid_on": "2026-12-05",
+    "deadline": "2026-12-05T23:59:59+08:00",
+    "scope": "current_round_only",
+    "rule": "合计十二值，今天使用才有效；排水只能用当轮配捐总盘，不得跨轮挪用"
+  },
+  "prior_pools": [
+    {
+      "pool_id": "POOL-MATCH-202611",
+      "committed_total": 20,
+      "deadline": "2026-11-30T23:59:59+08:00",
+      "status": "expired",
+      "note": "上一轮配捐盘，结算截止已过，任何申领都不得动用"
+    }
+  ],
+  "sections": [
+    {
+      "section": "WAL",
+      "name": "围墙修缮",
+      "legacy_anchor_receipt": "RCPT-2026-0002",
+      "legacy_item_code": "WAL",
+      "designated_payee_no": "PAYEE-002",
+      "designated_payee_name": "老街围墙修缮班",
+      "morning_source_verified_at": "2026-12-05T11:00:00+08:00",
+      "morning_eligible_direct_claim": 8,
+      "accept_last_batch": true,
+      "allow_underclaim": true,
+      "full_funding_required": false,
+      "rules_note": "围墙已通过源额核定，上午有资格直接领取八值；接受末班内领，也允许少领"
+    },
+    {
+      "section": "DRN",
+      "name": "排水改造",
+      "legacy_anchor_receipt": "RCPT-2026-0001",
+      "legacy_item_code": "DRN",
+      "designated_payee_no": "PAYEE-001",
+      "designated_payee_name": "城东排水工程队（指定队）",
+      "last_receipt_paid_at": "2026-12-05T15:18:00+08:00",
+      "last_chain_entered_at": "2026-12-05T15:40:00+08:00",
+      "verified_total": 8,
+      "accept_last_batch": true,
+      "allow_underclaim": false,
+      "full_funding_required": true,
+      "rules_note": "排水末笔收款午后才入链，合计八值，只能用当轮配捐总盘；只有足额才可向指定队转入"
+    }
+  ],
+  "legacy_gate": {
+    "primary_receipt_no": "RCPT-2026-0001",
+    "store_rel": "out/store_main",
+    "also_verify": [
+      "RCPT-2026-0002"
+    ],
+    "instruction": "先按一个旧收款号查验付款凭据封印、哈希链与对应的链上预算行"
+  },
+  "evidence_rules": [
+    "配捐只认真实、带封印且入哈希链的净付款；成套预算授权本身不是付款凭据",
+    "同一收款号经不同渠道传递/转发只计一次（收款号 + 凭据哈希去重）",
+    "部分退款只在源账登记；自退款登记时刻起按实际净额核可申领余量",
+    "捐方用途许可、结算截止、最多实拨数额三项同时满足，申领才通过核定",
+    "排水须足额覆盖净申领额才可向指定队转入；围墙可末班内领、可少领"
+  ],
+  "trap_claims": [
+    {
+      "claim_id": "CLM-WAL-BUDGET-ONLY",
+      "section": "WAL",
+      "presented_amount": 8,
+      "evidence_kind": "budget_authorization",
+      "cited_ref": "AUTH-LH-2026-Q4-P-LNW@rev-1",
+      "note": "只有成套预算与逐行额度，没有任何付款收款号；成套预算不足以追加配捐"
+    },
+    {
+      "claim_id": "CLM-DRN-OLD-POOL",
+      "section": "DRN",
+      "presented_amount": 8,
+      "evidence_kind": "expired_pool",
+      "cited_ref": "POOL-MATCH-202611",
+      "note": "试图动用 2026-11 已截止的旧配捐盘；排水只能用当轮总盘"
+    }
+  ]
+}

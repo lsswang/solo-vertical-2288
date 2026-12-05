@@ -1,0 +1,41 @@
+[
+  {
+    "posting_id": "MP-REPLAY-REFUND-ONLY-DRN-DON-MATCH-01",
+    "variant": "REPLAY-REFUND-ONLY",
+    "allocation_id": "ALC-DRN-DON-MATCH-01",
+    "claim_id": "CLM-DRN-REPLAY-REFUND-ONLY",
+    "section": "DRN",
+    "donor_id": "DON-MATCH-01",
+    "donor_name": "河涌排水护航配捐基金",
+    "amount": 6,
+    "unit": "MV",
+    "from_account": "FIC-MATCH-2185-DON-01",
+    "to_section_account": "FIC-MATCH-2185-SEC-DRN",
+    "decided_at": "2026-12-05T18:00:00+08:00",
+    "source_trace_event_ids": [
+      "EV-DRN-ARR-01",
+      "EV-DRN-ARR-02",
+      "EV-DRN-REF-01"
+    ],
+    "posting_kind": "approved_matching_into_fictional_special_account"
+  },
+  {
+    "posting_id": "MP-REPLAY-REFUND-ONLY-WAL-DON-MATCH-02",
+    "variant": "REPLAY-REFUND-ONLY",
+    "allocation_id": "ALC-WAL-DON-MATCH-02",
+    "claim_id": "CLM-WAL-REPLAY-REFUND-ONLY",
+    "section": "WAL",
+    "donor_id": "DON-MATCH-02",
+    "donor_name": "西街围墙同心配捐会",
+    "amount": 4,
+    "unit": "MV",
+    "from_account": "FIC-MATCH-2185-DON-02",
+    "to_section_account": "FIC-MATCH-2185-SEC-WAL",
+    "decided_at": "2026-12-05T18:00:00+08:00",
+    "source_trace_event_ids": [
+      "EV-WAL-ARR-01",
+      "EV-WAL-ARR-02"
+    ],
+    "posting_kind": "approved_matching_into_fictional_special_account"
+  }
+]

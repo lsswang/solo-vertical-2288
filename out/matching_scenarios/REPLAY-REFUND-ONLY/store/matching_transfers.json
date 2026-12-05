@@ -1,0 +1,40 @@
+[
+  {
+    "transfer_id": "MT-REPLAY-REFUND-ONLY-DRN",
+    "variant": "REPLAY-REFUND-ONLY",
+    "section": "DRN",
+    "claim_id": "CLM-DRN-REPLAY-REFUND-ONLY",
+    "amount": 6,
+    "unit": "MV",
+    "from_section_account": "FIC-MATCH-2185-SEC-DRN",
+    "payee_no": "PAYEE-001",
+    "payee_name": "城东排水工程队（指定队）",
+    "decision_status": "READY_TO_TRANSFER",
+    "reason_codes": [],
+    "required_net": 6,
+    "allocated": 6,
+    "decided_at": "2026-12-05T18:00:00+08:00",
+    "status": "EXECUTED",
+    "to_account_hint": "合成链付款柜账户 FIC-2184-0001（虚构）",
+    "note": "排水已足额覆盖净申领，向指定队转入"
+  },
+  {
+    "transfer_id": "MT-REPLAY-REFUND-ONLY-WAL",
+    "variant": "REPLAY-REFUND-ONLY",
+    "section": "WAL",
+    "claim_id": "CLM-WAL-REPLAY-REFUND-ONLY",
+    "amount": 4,
+    "unit": "MV",
+    "from_section_account": "FIC-MATCH-2185-SEC-WAL",
+    "payee_no": "PAYEE-002",
+    "payee_name": "老街围墙修缮班",
+    "decision_status": "READY_TO_TRANSFER",
+    "reason_codes": [],
+    "required_net": 8,
+    "allocated": 4,
+    "decided_at": "2026-12-05T18:00:00+08:00",
+    "status": "EXECUTED",
+    "to_account_hint": "合成链付款柜账户 FIC-2184-0002（虚构）",
+    "note": "围栏/柔性工段允许少领，按核定分摊额转入"
+  }
+]

@@ -1,6 +1,6 @@
 {
   "round_id": "LH-2026-Q4",
-  "evaluated_at": "2026-12-04T15:36:58+00:00",
+  "evaluated_at": "2026-12-05T08:38:16+00:00",
   "valid_ballot_count": 20,
   "withdrawn_or_invalid": [],
   "majority_rule": "strict_more_than_half",
@@ -1140,7 +1140,7 @@
       "proposal_no": "P-LNW",
       "revision": "rev-1",
       "title": "左排水 + 夜灯 + 围墙修缮 成套包（封票前公布整包）",
-      "issued_at": "2026-12-04T15:36:58+00:00",
+      "issued_at": "2026-12-05T08:38:16+00:00",
       "status": "authorized",
       "consent_basis": {
         "rule": "atomic whole-package strict majority; no cross-ballot item stitching",

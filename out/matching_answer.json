@@ -1,0 +1,116 @@
+{
+  "question": "修缮款已付，合作社还能向哪家配捐方申领？",
+  "exercise_id": "2185",
+  "round_id": "MATCH-CLEAR-20261205",
+  "business_date": "2026-12-05",
+  "unit": "MV",
+  "selected_service": "renovote.matching.MatchingClearingService",
+  "policy": "batch_split_after_last_evidence",
+  "legacy_gate_ok": true,
+  "canonical_batch": {
+    "WAL": {
+      "section": "WAL",
+      "section_name": "围墙修缮",
+      "original_gross": 8,
+      "verified_net": 8,
+      "distinct_arrivals": [
+        "RCPT-WAL-20261205-01",
+        "RCPT-WAL-20261205-02"
+      ],
+      "last_chain_entered_at": null,
+      "claim_requested": 8,
+      "allocated": 4,
+      "donor_allocations": [
+        {
+          "donor_id": "DON-MATCH-02",
+          "donor_name": "西街围墙同心配捐会",
+          "amount": 4
+        }
+      ],
+      "fully_funded": false,
+      "unhandled_balance": 4,
+      "transfer_status": "EXECUTED",
+      "transfer_amount": 4,
+      "payee_no": "PAYEE-002",
+      "payee_name": "老街围墙修缮班",
+      "morning_eligible_at": "2026-12-05T11:00:00+08:00"
+    },
+    "DRN": {
+      "section": "DRN",
+      "section_name": "排水改造",
+      "original_gross": 8,
+      "verified_net": 8,
+      "distinct_arrivals": [
+        "RCPT-DRN-20261205-01",
+        "RCPT-DRN-20261205-02"
+      ],
+      "last_chain_entered_at": "2026-12-05T15:40:00+08:00",
+      "claim_requested": 8,
+      "allocated": 8,
+      "donor_allocations": [
+        {
+          "donor_id": "DON-MATCH-01",
+          "donor_name": "河涌排水护航配捐基金",
+          "amount": 8
+        }
+      ],
+      "fully_funded": true,
+      "unhandled_balance": 0,
+      "transfer_status": "EXECUTED",
+      "transfer_amount": 8,
+      "payee_no": "PAYEE-001",
+      "payee_name": "城东排水工程队（指定队）",
+      "morning_eligible_at": null
+    },
+    "pool": {
+      "pool_id": "POOL-MATCH-20261205",
+      "committed_total": 12,
+      "allocated_total": 12,
+      "donor_caps": {
+        "DON-MATCH-01": 8,
+        "DON-MATCH-02": 4
+      },
+      "donor_used": {
+        "DON-MATCH-01": 8,
+        "DON-MATCH-02": 4
+      },
+      "valid_only": "2026-12-05（结算截止 2026-12-05T23:59:59+08:00）"
+    }
+  },
+  "headline": "先以旧收款号 RCPT-2026-0001 验真并核对链上 DRN 预算行（4200/4200、余 0）与哈希链；本套离线批次清算中，排水工段末笔 5 值 15:40 入链后净付款合计 8，由用途仅限排水、上限 8 的 DON-MATCH-01（河涌排水护航配捐基金）足额承担，8 值已入虚构专账并按规则足额转入指定队 PAYEE-001 城东排水工程队；围墙上午源额核定净 8，接受末班内领与少领，由用途仅限围墙、上限 4 的 DON-MATCH-02（西街围墙同心配捐会）实拨 4 值并转入 PAYEE-002，余 4 值为未办余额。两家合计 12 值当日盘子至此用满，基准情形下今日当轮已无剩余实拨额度可再申领；围墙剩余 4 值只能待后续轮次，且不得跨用途拼接排水捐方额度。",
+  "replay_refund_only": {
+    "title": "复办一：只在源账登记部分退款",
+    "refund": {
+      "section": "DRN",
+      "amount": 2,
+      "registered_at": "2026-12-05T16:40:00+08:00",
+      "exits_claimable_balance_at": "2026-12-05T16:40:00+08:00",
+      "balance_before": 8,
+      "balance_after": 6
+    },
+    "DRN_net_after_refund": 6,
+    "DRN_allocated": 6,
+    "DRN_transfer_status": "EXECUTED",
+    "DRN_transfer_amount": 6,
+    "DON-MATCH-01_cap_remaining": 2,
+    "WAL_allocated": 4,
+    "conclusion": "2 值退款只登记在源账，自 2026-12-05T16:40:00+08:00 起从排水可申领余额退出（8→6）；18:00 复办按实际净额 6 核拨，DON-MATCH-01 实拨 6 并足额转指定队，其 8 值上限尚余 2，但对应净付款已退、无真实净额可再配，不能为退款部分追加。"
+  },
+  "replay_restore_and_revoke": {
+    "title": "复办二：恢复来源并只撤一名捐方的用途许可",
+    "source_restored_DRN_net": 8,
+    "revoked_donor_id": "DON-MATCH-01",
+    "revoked_at": "2026-12-05T17:20:00+08:00",
+    "revoked_state_codes": [
+      "PURPOSE_PERMISSION_REVOKED"
+    ],
+    "DRN_allocated": 0,
+    "DRN_transfer_status": "BLOCKED_NOT_FULL",
+    "WAL_allocated": 4,
+    "still_claimable_donor": "DON-MATCH-02（仅覆盖围墙 4 值）",
+    "conclusion": "退款于 17:10 在源账补记恢复后，排水净额回到 8；但 17:20 仅撤 DON-MATCH-01 一名捐方的排水用途许可，该捐方即不可用，而 DON-MATCH-02 用途仅限围墙、不能跨工段拼接，故排水 8 值本轮无合格配捐、不得向指定队转入；围墙仍由 DON-MATCH-02 核拨 4 值。"
+  },
+  "answer_to_question": "就基准（已付修缮款、今日当轮、一套离线批次清算）而言：合作社确定可申领并到账的配捐方有两家、分工段落地——排水 8 值向 DON-MATCH-01 全额申领成功并转指定队；围墙向 DON-MATCH-02 申领，按其上限与“允许少领”实得 4 值。12 值盘子当日用满后，今日已不能再向这两家追加；若问突变后的可申领渠道：退款复办下 DON-MATCH-01 虽有 2 值上限余量，但退款 2 已在 16:40 退出可申领余额；撤许可复办下 DON-MATCH-01 被撤、只剩 DON-MATCH-02 可办围墙。任何“成套预算”或“转发同一份收款凭据”都不产生新的配捐。",
+  "checks_passed": true,
+  "check_count": 22
+}

@@ -1,0 +1,4 @@
+{
+  "matching_hmac_key": "fictional-matching-clearing-hmac-key-2185",
+  "note": "虚构配捐清算密钥，随数据公开，仅用于源收款凭据与捐方用途授权的防篡改复核"
+}

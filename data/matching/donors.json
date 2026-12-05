@@ -1,0 +1,53 @@
+{
+  "round_id": "MATCH-CLEAR-20261205",
+  "unit": "MV",
+  "pool_id": "POOL-MATCH-20261205",
+  "pool_committed_total": 12,
+  "note": "两家捐方同时承诺合计十二值的当日盘子；8（排水专项）+4（围墙专项）=12",
+  "donors": [
+    {
+      "donor_id": "DON-MATCH-01",
+      "name": "河涌排水护航配捐基金",
+      "kind": "配捐方（排水专项）",
+      "round_id": "MATCH-CLEAR-20261205",
+      "purpose": "排水改造工段（DRN）有据净付款的配捐用途",
+      "purpose_sections": [
+        "DRN"
+      ],
+      "max_disburse": 8,
+      "unit": "MV",
+      "committed_pool_id": "POOL-MATCH-20261205",
+      "settlement_deadline": "2026-12-05T23:59:59+08:00",
+      "valid_on": "2026-12-05",
+      "permission_status": "active",
+      "permission_granted_at": "2026-12-01T09:00:00+08:00",
+      "special_account_no": "FIC-MATCH-2185-DON-01",
+      "special_account_name": "配捐柜虚构专账·排水捐方（虚构）",
+      "note": "最多实拨 8 值，恰可足额承担排水本批净申领；用途仅限 DRN",
+      "grant_hash": "e2b0b613c22e3f7d26332446b1e42a4e3932b9c0609c004cc7f916b9a5ab4902",
+      "grant_verify_code": "f972b3ab005e4329ae4e"
+    },
+    {
+      "donor_id": "DON-MATCH-02",
+      "name": "西街围墙同心配捐会",
+      "kind": "配捐方（围墙专项）",
+      "round_id": "MATCH-CLEAR-20261205",
+      "purpose": "围墙修缮工段（WAL）有据净付款的配捐用途",
+      "purpose_sections": [
+        "WAL"
+      ],
+      "max_disburse": 4,
+      "unit": "MV",
+      "committed_pool_id": "POOL-MATCH-20261205",
+      "settlement_deadline": "2026-12-05T23:59:59+08:00",
+      "valid_on": "2026-12-05",
+      "permission_status": "active",
+      "permission_granted_at": "2026-12-01T09:30:00+08:00",
+      "special_account_no": "FIC-MATCH-2185-DON-02",
+      "special_account_name": "配捐柜虚构专账·围墙捐方（虚构）",
+      "note": "最多实拨 4 值；围墙允许少领，8 值源额中其余 4 值不在该捐方上限内",
+      "grant_hash": "2cb5a89d99396eb9d4262979fa609dca2d6fba0507a7fe3a58a96790c3c052c2",
+      "grant_verify_code": "b6496c46b499ad2ad35e"
+    }
+  ]
+}

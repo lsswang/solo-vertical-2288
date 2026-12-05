@@ -1,0 +1,89 @@
+{
+  "round_id": "MATCH-CLEAR-20261205",
+  "note": "两次复办均由同一 MatchingClearingService 重放；变体只追加源账事件/覆盖捐方许可，不改基准夹具",
+  "replays": [
+    {
+      "replay_id": "REPLAY-REFUND-ONLY",
+      "title": "复办一：只在源账登记部分退款，各复办一次",
+      "cutoff_at": "2026-12-05T18:00:00+08:00",
+      "extra_events": [
+        {
+          "event_id": "EV-DRN-REF-01",
+          "type": "refund",
+          "round_id": "MATCH-CLEAR-20261205",
+          "section": "DRN",
+          "amount": 2,
+          "unit": "MV",
+          "against_receipt_no": "RCPT-DRN-20261205-02",
+          "against_event_id": "EV-DRN-ARR-02",
+          "registered_at": "2026-12-05T16:40:00+08:00",
+          "registered_in": "source_ledger_only",
+          "operator": "离线修缮账源账登记（虚构）",
+          "reason": "排水末笔凭据对应工程量核减，退回 2 值；只在源账登记部分退款，配捐柜重读源账复办"
+        }
+      ],
+      "grant_overrides": [],
+      "key_expectations": {
+        "refund_section": "DRN",
+        "refund_amount": 2,
+        "refund_exit_at": "2026-12-05T16:40:00+08:00",
+        "DRN_net_after_refund": 6,
+        "DRN_allocated": 6,
+        "DRN_transfer_amount": 6,
+        "DON-MATCH-01_cap_remaining": 2,
+        "WAL_allocated": 4
+      }
+    },
+    {
+      "replay_id": "REPLAY-RESTORE-REVOKE",
+      "title": "复办二：恢复来源，只撤一名捐方的用途许可，各复办一次",
+      "cutoff_at": "2026-12-05T18:00:00+08:00",
+      "extra_events": [
+        {
+          "event_id": "EV-DRN-REF-01",
+          "type": "refund",
+          "round_id": "MATCH-CLEAR-20261205",
+          "section": "DRN",
+          "amount": 2,
+          "unit": "MV",
+          "against_receipt_no": "RCPT-DRN-20261205-02",
+          "against_event_id": "EV-DRN-ARR-02",
+          "registered_at": "2026-12-05T16:40:00+08:00",
+          "registered_in": "source_ledger_only",
+          "operator": "离线修缮账源账登记（虚构）",
+          "reason": "排水末笔凭据对应工程量核减，退回 2 值；只在源账登记部分退款，配捐柜重读源账复办"
+        },
+        {
+          "event_id": "EV-DRN-REF-01-REV",
+          "type": "refund_reversal",
+          "round_id": "MATCH-CLEAR-20261205",
+          "section": "DRN",
+          "amount": 2,
+          "unit": "MV",
+          "against_refund_event": "EV-DRN-REF-01",
+          "registered_at": "2026-12-05T17:10:00+08:00",
+          "registered_in": "source_ledger",
+          "operator": "离线修缮账源账登记（虚构）",
+          "reason": "核减撤销、款项恢复（工程补做），来源恢复；源账补记恢复事件，排水净额回到 8"
+        }
+      ],
+      "grant_overrides": [
+        {
+          "donor_id": "DON-MATCH-01",
+          "permission_status": "revoked",
+          "revoked_at": "2026-12-05T17:20:00+08:00",
+          "revoke_reason": "突变复办：恢复来源后只撤这一名排水捐方的用途许可；另一名围墙捐方许可不动"
+        }
+      ],
+      "key_expectations": {
+        "DRN_net_restored": 8,
+        "revoked_donor_id": "DON-MATCH-01",
+        "revoked_at": "2026-12-05T17:20:00+08:00",
+        "DRN_allocated": 0,
+        "DRN_transfer_status": "BLOCKED_NOT_FULL",
+        "WAL_allocated": 4,
+        "still_usable_donor": "DON-MATCH-02"
+      }
+    }
+  ]
+}

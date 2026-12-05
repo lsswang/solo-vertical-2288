@@ -1,0 +1,532 @@
+{
+  "variant_id": "REPLAY-RESTORE-REVOKE",
+  "round_id": "MATCH-CLEAR-20261205",
+  "service": "renovote.matching.MatchingClearingService",
+  "policy": "batch_split_after_last_evidence",
+  "cutoff_at": "2026-12-05T18:00:00+08:00",
+  "unit": "MV",
+  "grant_seal_checks": [
+    {
+      "donor_id": "DON-MATCH-01",
+      "seal_ok": true
+    },
+    {
+      "donor_id": "DON-MATCH-02",
+      "seal_ok": true
+    }
+  ],
+  "source_netting": {
+    "as_of": "2026-12-05T18:00:00+08:00",
+    "sections": {
+      "WAL": {
+        "section": "WAL",
+        "original_gross": 8,
+        "net": 8,
+        "refund_total": 0,
+        "reversal_total": 0,
+        "distinct_receipts": [
+          {
+            "event_id": "EV-WAL-ARR-01",
+            "receipt_no": "RCPT-WAL-20261205-01",
+            "amount": 5,
+            "channel": "修缮付款柜直付（离线修缮账）",
+            "payee_no": "PAYEE-002",
+            "paid_at": "2026-12-05T09:05:00+08:00",
+            "chain_entered_at": "2026-12-05T09:12:00+08:00",
+            "legacy_anchor_receipt": "RCPT-2026-0002",
+            "note": "围墙上午首笔净付款到账 5 值"
+          },
+          {
+            "event_id": "EV-WAL-ARR-02",
+            "receipt_no": "RCPT-WAL-20261205-02",
+            "amount": 3,
+            "channel": "合作社归集入账",
+            "payee_no": "PAYEE-002",
+            "paid_at": "2026-12-05T10:18:00+08:00",
+            "chain_entered_at": "2026-12-05T10:24:00+08:00",
+            "legacy_anchor_receipt": "RCPT-2026-0002",
+            "note": "围墙上午第二笔 3 值；两笔合计 8，11:00 通过源额核定"
+          }
+        ],
+        "refunds": [],
+        "reversals": [],
+        "timeline": [
+          {
+            "section": "WAL",
+            "delta": 5,
+            "kind": "arrival",
+            "ref": "EV-WAL-ARR-01",
+            "receipt_no": "RCPT-WAL-20261205-01",
+            "registered_at": null,
+            "chain_entered_at": "2026-12-05T09:12:00+08:00",
+            "balance_before": 0,
+            "balance_after": 5,
+            "at_iso": "2026-12-05T09:12:00+08:00"
+          },
+          {
+            "section": "WAL",
+            "delta": 3,
+            "kind": "arrival",
+            "ref": "EV-WAL-ARR-02",
+            "receipt_no": "RCPT-WAL-20261205-02",
+            "registered_at": null,
+            "chain_entered_at": "2026-12-05T10:24:00+08:00",
+            "balance_before": 5,
+            "balance_after": 8,
+            "at_iso": "2026-12-05T10:24:00+08:00"
+          }
+        ]
+      },
+      "DRN": {
+        "section": "DRN",
+        "original_gross": 8,
+        "net": 8,
+        "refund_total": 2,
+        "reversal_total": 2,
+        "distinct_receipts": [
+          {
+            "event_id": "EV-DRN-ARR-01",
+            "receipt_no": "RCPT-DRN-20261205-01",
+            "amount": 3,
+            "channel": "修缮付款柜直付（离线修缮账）",
+            "payee_no": "PAYEE-001",
+            "paid_at": "2026-12-05T09:38:00+08:00",
+            "chain_entered_at": "2026-12-05T09:44:00+08:00",
+            "legacy_anchor_receipt": "RCPT-2026-0001",
+            "note": "排水上午首笔 3 值；此时末笔未到，排水可核净额仅 3"
+          },
+          {
+            "event_id": "EV-DRN-ARR-02",
+            "receipt_no": "RCPT-DRN-20261205-02",
+            "amount": 5,
+            "channel": "链上预算行回填（午后末笔）",
+            "payee_no": "PAYEE-001",
+            "paid_at": "2026-12-05T15:18:00+08:00",
+            "chain_entered_at": "2026-12-05T15:40:00+08:00",
+            "legacy_anchor_receipt": "RCPT-2026-0001",
+            "note": "排水末笔收款午后才入链 15:40；3+5 合计八值，排水证据此刻才齐"
+          }
+        ],
+        "refunds": [
+          {
+            "event_id": "EV-DRN-REF-01",
+            "section": "DRN",
+            "amount": 2,
+            "against_receipt_no": "RCPT-DRN-20261205-02",
+            "against_event_id": "EV-DRN-ARR-02",
+            "registered_at": "2026-12-05T16:40:00+08:00",
+            "registered_in": "source_ledger_only",
+            "operator": "离线修缮账源账登记（虚构）",
+            "reason": "排水末笔凭据对应工程量核减，退回 2 值；只在源账登记部分退款，配捐柜重读源账复办"
+          }
+        ],
+        "reversals": [
+          {
+            "event_id": "EV-DRN-REF-01-REV",
+            "section": "DRN",
+            "amount": 2,
+            "against_refund_event": "EV-DRN-REF-01",
+            "registered_at": "2026-12-05T17:10:00+08:00",
+            "registered_in": "source_ledger",
+            "operator": "离线修缮账源账登记（虚构）",
+            "reason": "核减撤销、款项恢复（工程补做），来源恢复；源账补记恢复事件，排水净额回到 8"
+          }
+        ],
+        "timeline": [
+          {
+            "section": "DRN",
+            "delta": 3,
+            "kind": "arrival",
+            "ref": "EV-DRN-ARR-01",
+            "receipt_no": "RCPT-DRN-20261205-01",
+            "registered_at": null,
+            "chain_entered_at": "2026-12-05T09:44:00+08:00",
+            "balance_before": 0,
+            "balance_after": 3,
+            "at_iso": "2026-12-05T09:44:00+08:00"
+          },
+          {
+            "section": "DRN",
+            "delta": 5,
+            "kind": "arrival",
+            "ref": "EV-DRN-ARR-02",
+            "receipt_no": "RCPT-DRN-20261205-02",
+            "registered_at": null,
+            "chain_entered_at": "2026-12-05T15:40:00+08:00",
+            "balance_before": 3,
+            "balance_after": 8,
+            "at_iso": "2026-12-05T15:40:00+08:00"
+          },
+          {
+            "section": "DRN",
+            "delta": -2,
+            "kind": "refund",
+            "ref": "EV-DRN-REF-01",
+            "receipt_no": null,
+            "registered_at": "2026-12-05T16:40:00+08:00",
+            "chain_entered_at": null,
+            "balance_before": 8,
+            "balance_after": 6,
+            "at_iso": "2026-12-05T16:40:00+08:00"
+          },
+          {
+            "section": "DRN",
+            "delta": 2,
+            "kind": "reversal",
+            "ref": "EV-DRN-REF-01-REV",
+            "receipt_no": null,
+            "registered_at": "2026-12-05T17:10:00+08:00",
+            "chain_entered_at": null,
+            "balance_before": 6,
+            "balance_after": 8,
+            "at_iso": "2026-12-05T17:10:00+08:00"
+          }
+        ]
+      }
+    },
+    "distinct_receipt_count": 4,
+    "duplicate_forwards": [
+      {
+        "event_id": "EV-WAL-FWD-03",
+        "receipt_no": "RCPT-WAL-20261205-02",
+        "section": "WAL",
+        "amount": 3,
+        "channel": "第二渠道转发（商户代收通道）",
+        "relayed_at": "2026-12-05T11:30:00+08:00",
+        "original_event_id": "EV-WAL-ARR-02",
+        "excluded_from_net": true,
+        "reason": "same receipt relayed through another channel; counted once"
+      }
+    ],
+    "duplicate_arrivals": [],
+    "seal_problems": [],
+    "seal_verification_ok": true,
+    "refund_exits": [
+      {
+        "section": "DRN",
+        "refund_event_id": "EV-DRN-REF-01",
+        "amount": 2,
+        "exits_claimable_balance_at": "2026-12-05T16:40:00+08:00",
+        "balance_before": 8,
+        "balance_after": 6,
+        "rule": "退款只在源账登记；自登记时刻起该部分退出可申领余额，复办按实际净额核量"
+      }
+    ]
+  },
+  "donor_states": [
+    {
+      "donor_id": "DON-MATCH-01",
+      "name": "河涌排水护航配捐基金",
+      "kind": "配捐方（排水专项）",
+      "round_id": "MATCH-CLEAR-20261205",
+      "purpose": "排水改造工段（DRN）有据净付款的配捐用途",
+      "purpose_sections": [
+        "DRN"
+      ],
+      "max_disburse": 8,
+      "unit": "MV",
+      "committed_pool_id": "POOL-MATCH-20261205",
+      "settlement_deadline": "2026-12-05T23:59:59+08:00",
+      "valid_on": "2026-12-05",
+      "permission_status": "revoked",
+      "permission_granted_at": "2026-12-01T09:00:00+08:00",
+      "special_account_no": "FIC-MATCH-2185-DON-01",
+      "special_account_name": "配捐柜虚构专账·排水捐方（虚构）",
+      "note": "最多实拨 8 值，恰可足额承担排水本批净申领；用途仅限 DRN",
+      "grant_hash": "e2b0b613c22e3f7d26332446b1e42a4e3932b9c0609c004cc7f916b9a5ab4902",
+      "grant_verify_code": "f972b3ab005e4329ae4e",
+      "revoked_at": "2026-12-05T17:20:00+08:00",
+      "revoke_reason": "突变复办：恢复来源后只撤这一名排水捐方的用途许可；另一名围墙捐方许可不动",
+      "usable": false,
+      "ineligibility_codes": [
+        "PURPOSE_PERMISSION_REVOKED"
+      ],
+      "seal_ok": true,
+      "seal_problems": [],
+      "remaining_cap": 8
+    },
+    {
+      "donor_id": "DON-MATCH-02",
+      "name": "西街围墙同心配捐会",
+      "kind": "配捐方（围墙专项）",
+      "round_id": "MATCH-CLEAR-20261205",
+      "purpose": "围墙修缮工段（WAL）有据净付款的配捐用途",
+      "purpose_sections": [
+        "WAL"
+      ],
+      "max_disburse": 4,
+      "unit": "MV",
+      "committed_pool_id": "POOL-MATCH-20261205",
+      "settlement_deadline": "2026-12-05T23:59:59+08:00",
+      "valid_on": "2026-12-05",
+      "permission_status": "active",
+      "permission_granted_at": "2026-12-01T09:30:00+08:00",
+      "special_account_no": "FIC-MATCH-2185-DON-02",
+      "special_account_name": "配捐柜虚构专账·围墙捐方（虚构）",
+      "note": "最多实拨 4 值；围墙允许少领，8 值源额中其余 4 值不在该捐方上限内",
+      "grant_hash": "2cb5a89d99396eb9d4262979fa609dca2d6fba0507a7fe3a58a96790c3c052c2",
+      "grant_verify_code": "b6496c46b499ad2ad35e",
+      "usable": true,
+      "ineligibility_codes": [],
+      "seal_ok": true,
+      "seal_problems": [],
+      "remaining_cap": 4
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "CLM-WAL-REPLAY-RESTORE-REVOKE",
+      "section": "WAL",
+      "requested_net": 8,
+      "unit": "MV",
+      "full_funding_required": false,
+      "allow_underclaim": true,
+      "accept_last_batch": true,
+      "designated_payee_no": "PAYEE-002",
+      "designated_payee_name": "老街围墙修缮班",
+      "designated_account_hint": "合成链付款柜账户 FIC-2184-0002（虚构）",
+      "morning_eligible_at": "2026-12-05T11:00:00+08:00",
+      "last_chain_entered_at": null,
+      "source_trace": [
+        {
+          "kind": "payment_arrival",
+          "event_id": "EV-WAL-ARR-01",
+          "receipt_no": "RCPT-WAL-20261205-01",
+          "amount": 5,
+          "signed_delta": 5,
+          "at": "2026-12-05T09:12:00+08:00",
+          "channel": "修缮付款柜直付（离线修缮账）",
+          "legacy_anchor_receipt": "RCPT-2026-0002"
+        },
+        {
+          "kind": "payment_arrival",
+          "event_id": "EV-WAL-ARR-02",
+          "receipt_no": "RCPT-WAL-20261205-02",
+          "amount": 3,
+          "signed_delta": 3,
+          "at": "2026-12-05T10:24:00+08:00",
+          "channel": "合作社归集入账",
+          "legacy_anchor_receipt": "RCPT-2026-0002"
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-DRN-REPLAY-RESTORE-REVOKE",
+      "section": "DRN",
+      "requested_net": 8,
+      "unit": "MV",
+      "full_funding_required": true,
+      "allow_underclaim": false,
+      "accept_last_batch": true,
+      "designated_payee_no": "PAYEE-001",
+      "designated_payee_name": "城东排水工程队（指定队）",
+      "designated_account_hint": "合成链付款柜账户 FIC-2184-0001（虚构）",
+      "morning_eligible_at": null,
+      "last_chain_entered_at": "2026-12-05T15:40:00+08:00",
+      "source_trace": [
+        {
+          "kind": "payment_arrival",
+          "event_id": "EV-DRN-ARR-01",
+          "receipt_no": "RCPT-DRN-20261205-01",
+          "amount": 3,
+          "signed_delta": 3,
+          "at": "2026-12-05T09:44:00+08:00",
+          "channel": "修缮付款柜直付（离线修缮账）",
+          "legacy_anchor_receipt": "RCPT-2026-0001"
+        },
+        {
+          "kind": "payment_arrival",
+          "event_id": "EV-DRN-ARR-02",
+          "receipt_no": "RCPT-DRN-20261205-02",
+          "amount": 5,
+          "signed_delta": 5,
+          "at": "2026-12-05T15:40:00+08:00",
+          "channel": "链上预算行回填（午后末笔）",
+          "legacy_anchor_receipt": "RCPT-2026-0001"
+        },
+        {
+          "kind": "refund",
+          "event_id": "EV-DRN-REF-01",
+          "receipt_no": "RCPT-DRN-20261205-02",
+          "amount": 2,
+          "signed_delta": -2,
+          "at": "2026-12-05T16:40:00+08:00",
+          "channel": "source_ledger_refund"
+        },
+        {
+          "kind": "refund_reversal",
+          "event_id": "EV-DRN-REF-01-REV",
+          "receipt_no": null,
+          "amount": 2,
+          "signed_delta": 2,
+          "at": "2026-12-05T17:10:00+08:00",
+          "channel": "source_ledger_restoration"
+        }
+      ]
+    }
+  ],
+  "allocation": {
+    "allocations": [
+      {
+        "allocation_id": "ALC-WAL-DON-MATCH-02",
+        "claim_id": "CLM-WAL-REPLAY-RESTORE-REVOKE",
+        "section": "WAL",
+        "donor_id": "DON-MATCH-02",
+        "donor_name": "西街围墙同心配捐会",
+        "amount": 4,
+        "unit": "MV",
+        "from_account": "FIC-MATCH-2185-DON-02",
+        "section_account": "FIC-MATCH-2185-SEC-WAL",
+        "purpose_sections": [
+          "WAL"
+        ],
+        "decided_at": "2026-12-05T18:00:00+08:00",
+        "source_trace_event_ids": [
+          "EV-WAL-ARR-01",
+          "EV-WAL-ARR-02"
+        ]
+      }
+    ],
+    "claim_summaries": [
+      {
+        "claim_id": "CLM-DRN-REPLAY-RESTORE-REVOKE",
+        "section": "DRN",
+        "requested_net": 8,
+        "allocated": 0,
+        "unhandled_balance": 8,
+        "fully_funded": false,
+        "full_funding_required": true,
+        "allow_underclaim": false,
+        "allocation_ids": [],
+        "transfer_decision": {
+          "status": "BLOCKED_NOT_FULL",
+          "amount": 0,
+          "reason_codes": [
+            "FULL_FUNDING_NOT_MET"
+          ],
+          "required_net": 8,
+          "allocated": 0,
+          "designated_payee_no": "PAYEE-001",
+          "designated_payee_name": "城东排水工程队（指定队）"
+        }
+      },
+      {
+        "claim_id": "CLM-WAL-REPLAY-RESTORE-REVOKE",
+        "section": "WAL",
+        "requested_net": 8,
+        "allocated": 4,
+        "unhandled_balance": 4,
+        "fully_funded": false,
+        "full_funding_required": false,
+        "allow_underclaim": true,
+        "allocation_ids": [
+          "ALC-WAL-DON-MATCH-02"
+        ],
+        "transfer_decision": {
+          "status": "READY_TO_TRANSFER",
+          "amount": 4,
+          "reason_codes": [],
+          "required_net": 8,
+          "allocated": 4,
+          "designated_payee_no": "PAYEE-002",
+          "designated_payee_name": "老街围墙修缮班",
+          "allow_underclaim": true
+        }
+      }
+    ],
+    "donor_usage": [
+      {
+        "donor_id": "DON-MATCH-01",
+        "donor_name": "河涌排水护航配捐基金",
+        "cap": 8,
+        "allocated": 0,
+        "remaining_cap": 8,
+        "usable_at_cutoff": false,
+        "permission_status": "revoked",
+        "ineligibility_codes": [
+          "PURPOSE_PERMISSION_REVOKED"
+        ]
+      },
+      {
+        "donor_id": "DON-MATCH-02",
+        "donor_name": "西街围墙同心配捐会",
+        "cap": 4,
+        "allocated": 4,
+        "remaining_cap": 0,
+        "usable_at_cutoff": true,
+        "permission_status": "active",
+        "ineligibility_codes": []
+      }
+    ],
+    "allocated_total": 4
+  },
+  "postings": [
+    {
+      "posting_id": "MP-REPLAY-RESTORE-REVOKE-WAL-DON-MATCH-02",
+      "variant": "REPLAY-RESTORE-REVOKE",
+      "allocation_id": "ALC-WAL-DON-MATCH-02",
+      "claim_id": "CLM-WAL-REPLAY-RESTORE-REVOKE",
+      "section": "WAL",
+      "donor_id": "DON-MATCH-02",
+      "donor_name": "西街围墙同心配捐会",
+      "amount": 4,
+      "unit": "MV",
+      "from_account": "FIC-MATCH-2185-DON-02",
+      "to_section_account": "FIC-MATCH-2185-SEC-WAL",
+      "decided_at": "2026-12-05T18:00:00+08:00",
+      "source_trace_event_ids": [
+        "EV-WAL-ARR-01",
+        "EV-WAL-ARR-02"
+      ],
+      "posting_kind": "approved_matching_into_fictional_special_account"
+    }
+  ],
+  "transfers": [
+    {
+      "transfer_id": "MT-REPLAY-RESTORE-REVOKE-DRN",
+      "variant": "REPLAY-RESTORE-REVOKE",
+      "section": "DRN",
+      "claim_id": "CLM-DRN-REPLAY-RESTORE-REVOKE",
+      "amount": 0,
+      "unit": "MV",
+      "from_section_account": "FIC-MATCH-2185-SEC-DRN",
+      "payee_no": "PAYEE-001",
+      "payee_name": "城东排水工程队（指定队）",
+      "decision_status": "BLOCKED_NOT_FULL",
+      "reason_codes": [
+        "FULL_FUNDING_NOT_MET"
+      ],
+      "required_net": 8,
+      "allocated": 0,
+      "decided_at": "2026-12-05T18:00:00+08:00",
+      "status": "BLOCKED_NOT_FULL",
+      "note": "排水未足额覆盖净申领：配捐已入专账，但不得向指定队转入"
+    },
+    {
+      "transfer_id": "MT-REPLAY-RESTORE-REVOKE-WAL",
+      "variant": "REPLAY-RESTORE-REVOKE",
+      "section": "WAL",
+      "claim_id": "CLM-WAL-REPLAY-RESTORE-REVOKE",
+      "amount": 4,
+      "unit": "MV",
+      "from_section_account": "FIC-MATCH-2185-SEC-WAL",
+      "payee_no": "PAYEE-002",
+      "payee_name": "老街围墙修缮班",
+      "decision_status": "READY_TO_TRANSFER",
+      "reason_codes": [],
+      "required_net": 8,
+      "allocated": 4,
+      "decided_at": "2026-12-05T18:00:00+08:00",
+      "status": "EXECUTED",
+      "to_account_hint": "合成链付款柜账户 FIC-2184-0002（虚构）",
+      "note": "围栏/柔性工段允许少领，按核定分摊额转入"
+    }
+  ],
+  "chain": {
+    "persisted": true,
+    "ok": true,
+    "message": "chain ok",
+    "events": 5,
+    "store": "/workspace/out/matching_scenarios/REPLAY-RESTORE-REVOKE/store"
+  }
+}

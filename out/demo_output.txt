@@ -1,9 +1,10 @@
-== 1/5 重新生成确定性夹具（二十张票 + 六个工项 + 导入文件） ==
+== 1/6 重新生成确定性夹具（二十张票 + 六个工项 + 导入文件 + 2185 配捐夹具） ==
 
 $ python3 scripts/build_fixtures.py
 fixtures written to /workspace/data
 ballots: 20 | new vote V21 + new acceptance WR-DRN-ALT-01 written
-== 2/5 标准库验收测试（17 项） ==
+matching fixtures written to /workspace/data/matching | round MATCH-CLEAR-20261205 | donors 2 (pool 12) | source events 5 | replays 2
+== 2/6 标准库验收测试（40 项：2184 付款柜 17 项 + 2185 配捐清算 23 项） ==
 
 $ python3 -m unittest discover -s tests -v
 test_approved_quota_lands_per_item_and_headroom_is_locked (test_exercise.FixtureTest.test_approved_quota_lands_per_item_and_headroom_is_locked) ... ok
@@ -23,12 +24,63 @@ test_normal_drn_payment_consumes_budget_line (test_exercise.PaymentCabinetTest.t
 test_pav_accepted_but_no_authorization (test_exercise.PaymentCabinetTest.test_pav_accepted_but_no_authorization) ... ok
 test_voucher_tamper_evident (test_exercise.PaymentCabinetTest.test_voucher_tamper_evident) ... ok
 test_reopen_store_queries_and_chain (test_exercise.PersistenceQueryTest.test_reopen_store_queries_and_chain) ... ok
+test_canonical_batch_split_and_transfer_gates (test_matching.AllocationRuleTest.test_canonical_batch_split_and_transfer_gates) ... ok
+test_deadline_and_revocation_disable_grant (test_matching.AllocationRuleTest.test_deadline_and_revocation_disable_grant) ... ok
+test_matching_is_generic_for_fabricated_ids (test_matching.AllocationRuleTest.test_matching_is_generic_for_fabricated_ids) ... ok
+test_purpose_earmark_cannot_be_stitched (test_matching.AllocationRuleTest.test_purpose_earmark_cannot_be_stitched) ... ok
+test_rigid_claim_short_of_cap_is_blocked_not_transferred (test_matching.AllocationRuleTest.test_rigid_claim_short_of_cap_is_blocked_not_transferred) ... ok
+test_match_clear_cli_exit_zero (test_matching.CliSmokeTest.test_match_clear_cli_exit_zero) ... ok
+test_all_checks_pass_and_artifacts_written (test_matching.EndToEndArtifactTest.test_all_checks_pass_and_artifacts_written) ... ok
+test_answer_names_concrete_donors_and_refund_timing (test_matching.EndToEndArtifactTest.test_answer_names_concrete_donors_and_refund_timing) ... ok
+test_persisted_store_reopens_and_chain_verifies (test_matching.EndToEndArtifactTest.test_persisted_store_reopens_and_chain_verifies) ... ok
+test_old_receipt_gate_against_2184_store (test_matching.LegacyGateTest.test_old_receipt_gate_against_2184_store) ... ok
+test_donor_and_receipt_seals_verify (test_matching.MatchingFixtureTest.test_donor_and_receipt_seals_verify) ... ok
+test_fixture_shape_and_pool_12 (test_matching.MatchingFixtureTest.test_fixture_shape_and_pool_12) ... ok
+test_refund_only_replay (test_matching.ReplayTest.test_refund_only_replay) ... ok
+test_restore_and_revoke_replay (test_matching.ReplayTest.test_restore_and_revoke_replay) ... ok
+test_named_service_runs_canonical_clear (test_matching.ServiceFacadeTest.test_named_service_runs_canonical_clear) ... ok
+test_drn_timing_last_receipt_afternoon (test_matching.SourceNettingTest.test_drn_timing_last_receipt_afternoon) ... ok
+test_forward_without_matching_original_is_flagged (test_matching.SourceNettingTest.test_forward_without_matching_original_is_flagged) ... ok
+test_partial_refund_exits_at_registration_and_reversal_restores (test_matching.SourceNettingTest.test_partial_refund_exits_at_registration_and_reversal_restores) ... ok
+test_tampered_receipt_seal_detected (test_matching.SourceNettingTest.test_tampered_receipt_seal_detected) ... ok
+test_wal_gross_8_with_duplicate_forward_excluded (test_matching.SourceNettingTest.test_wal_gross_8_with_duplicate_forward_excluded) ... ok
+test_checkpoints_converge (test_matching.StreamingPreviewTest.test_checkpoints_converge) ... ok
+test_budget_package_alone_rejected (test_matching.TrapClaimTest.test_budget_package_alone_rejected) ... ok
+test_expired_pool_rejected (test_matching.TrapClaimTest.test_expired_pool_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 17 tests in 0.097s
+Ran 40 tests in 0.083s
 
 OK
-== 3/5 端到端情景演练（53 项判定，写出 out/ 证据） ==
+==============================================================================
+练习 2185 · 离线修缮账新增配捐清算（虚构单位 MV/值，业务日 2026-12-05）
+==============================================================================
+[PASS] legacy_gate_ok
+[PASS] old_receipt_RCPT_2026_0001_found_and_sealed
+[PASS] old_receipt_chain_budget_line_DRN_4200_exhausted
+[PASS] legacy_wal_anchor_RCPT_2026_0002_sealed_line_1800
+[PASS] legacy_store_hash_chain_ok
+[PASS] canonical_source_receipt_seals_valid
+[PASS] forwarded_same_receipt_deduplicated_once
+[PASS] wal_morning_verified_net_8
+[PASS] drn_incomplete_before_afternoon_last_receipt
+[PASS] budget_package_alone_rejected
+[PASS] expired_old_pool_rejected
+[PASS] two_donors_joint_pool_is_12
+[PASS] canonical_drn_full_8_from_DON_MATCH_01_and_transferred
+[PASS] canonical_wal_4_from_DON_MATCH_02_underclaim_transferred
+[PASS] canonical_pool_12_fully_used_caps_exhausted
+[PASS] source_trace_reconciles_to_net_per_section
+[PASS] canonical_matching_store_chain_ok_and_persisted
+[PASS] streaming_preview_converges_to_batch_split
+[PASS] replay_refund_exit_time_and_net_6
+[PASS] replay_refund_drn_settled_on_net_6_with_donor_headroom_2
+[PASS] replay_restore_source_drn_back_to_8
+[PASS] replay_revoke_one_donor_purpose_blocks_drn_but_wal_keeps_4
+------------------------------------------------------------------------------
+配捐清算检查 22/22 通过；结论写入 /tmp/renovote_match_e2e_fl_cmatt/matching_answer.json 与 /tmp/renovote_match_e2e_fl_cmatt/配捐清算结论.md
+关键结论：就基准（已付修缮款、今日当轮、一套离线批次清算）而言：合作社确定可申领并到账的配捐方有两家、分工段落地——排水 8 值向 DON-MATCH-01 全额申领成功并转指定队；围墙向 DON-MATCH-02 申领，按其上限与“允许少领”实得 ...
+== 3/6 端到端情景演练（53 项判定，写出 out/ 证据） ==
 
 $ python3 -m renovote.cli demo
 ==============================================================================
@@ -91,7 +143,183 @@ $ python3 -m renovote.cli demo
 演练完成：53/53 项检查通过；总判定 ALL PASS
 报告：/workspace/out/demo_report.json
 ==============================================================================
-== 4/5 全新进程重开查询：按提案号 / 收款号 / 收款方 / 链校验 ==
+== 4/6 练习2185 配捐清算：旧收款号查验 + 一套离线批次清算 + 两次复办（22 项检查） ==
+
+$ python3 -m renovote.cli match-clear
+==============================================================================
+练习 2185 · 离线修缮账新增配捐清算（虚构单位 MV/值，业务日 2026-12-05）
+==============================================================================
+[PASS] legacy_gate_ok
+[PASS] old_receipt_RCPT_2026_0001_found_and_sealed
+[PASS] old_receipt_chain_budget_line_DRN_4200_exhausted
+[PASS] legacy_wal_anchor_RCPT_2026_0002_sealed_line_1800
+[PASS] legacy_store_hash_chain_ok
+[PASS] canonical_source_receipt_seals_valid
+[PASS] forwarded_same_receipt_deduplicated_once
+[PASS] wal_morning_verified_net_8
+[PASS] drn_incomplete_before_afternoon_last_receipt
+[PASS] budget_package_alone_rejected
+[PASS] expired_old_pool_rejected
+[PASS] two_donors_joint_pool_is_12
+[PASS] canonical_drn_full_8_from_DON_MATCH_01_and_transferred
+[PASS] canonical_wal_4_from_DON_MATCH_02_underclaim_transferred
+[PASS] canonical_pool_12_fully_used_caps_exhausted
+[PASS] source_trace_reconciles_to_net_per_section
+[PASS] canonical_matching_store_chain_ok_and_persisted
+[PASS] streaming_preview_converges_to_batch_split
+[PASS] replay_refund_exit_time_and_net_6
+[PASS] replay_refund_drn_settled_on_net_6_with_donor_headroom_2
+[PASS] replay_restore_source_drn_back_to_8
+[PASS] replay_revoke_one_donor_purpose_blocks_drn_but_wal_keeps_4
+------------------------------------------------------------------------------
+配捐清算检查 22/22 通过；结论写入 /workspace/out/matching_answer.json 与 /workspace/out/配捐清算结论.md
+关键结论：就基准（已付修缮款、今日当轮、一套离线批次清算）而言：合作社确定可申领并到账的配捐方有两家、分工段落地——排水 8 值向 DON-MATCH-01 全额申领成功并转指定队；围墙向 DON-MATCH-02 申领，按其上限与“允许少领”实得 ...
+{
+  "exercise_id": "2185",
+  "round_id": "MATCH-CLEAR-20261205",
+  "all_checks_passed": true,
+  "checks_passed": 22,
+  "check_count": 22,
+  "legacy_gate_ok": true,
+  "canonical_allocated_total": 12,
+  "headline": "先以旧收款号 RCPT-2026-0001 验真并核对链上 DRN 预算行（4200/4200、余 0）与哈希链；本套离线批次清算中，排水工段末笔 5 值 15:40 入链后净付款合计 8，由用途仅限排水、上限 8 的 DON-MATCH-01（河涌排水护航配捐基金）足额承担，8 值已入虚构专账并按规则足额转入指定队 PAYEE-001 城东排水工程队；围墙上午源额核定净 8，接受末班内领与少领，由用途仅限围墙、上限 4 的 DON-MATCH-02（西街围墙同心配捐会）实拨 4 值并转入 PAYEE-002，余 4 值为未办余额。两家合计 12 值当日盘子至此用满，基准情形下今日当轮已无剩余实拨额度可再申领；围墙剩余 4 值只能待后续轮次，且不得跨用途拼接排水捐方额度。",
+  "answer_to_question": "就基准（已付修缮款、今日当轮、一套离线批次清算）而言：合作社确定可申领并到账的配捐方有两家、分工段落地——排水 8 值向 DON-MATCH-01 全额申领成功并转指定队；围墙向 DON-MATCH-02 申领，按其上限与“允许少领”实得 4 值。12 值盘子当日用满后，今日已不能再向这两家追加；若问突变后的可申领渠道：退款复办下 DON-MATCH-01 虽有 2 值上限余量，但退款 2 已在 16:40 退出可申领余额；撤许可复办下 DON-MATCH-01 被撤、只剩 DON-MATCH-02 可办围墙。任何“成套预算”或“转发同一份收款凭据”都不产生新的配捐。",
+  "artifacts": {
+    "report": "/workspace/out/matching_clearing_report.json",
+    "answer": "/workspace/out/matching_answer.json",
+    "conclusion_md": "/workspace/out/配捐清算结论.md",
+    "store": "/workspace/out/store_matching",
+    "replays": {
+      "REPLAY-REFUND-ONLY": {
+        "report": "/workspace/out/matching_scenarios/REPLAY-REFUND-ONLY/report.json",
+        "store": "/workspace/out/matching_scenarios/REPLAY-REFUND-ONLY/store",
+        "chain_ok": true
+      },
+      "REPLAY-RESTORE-REVOKE": {
+        "report": "/workspace/out/matching_scenarios/REPLAY-RESTORE-REVOKE/report.json",
+        "store": "/workspace/out/matching_scenarios/REPLAY-RESTORE-REVOKE/store",
+        "chain_ok": true
+      }
+    }
+  }
+}
+
+$ python3 -m renovote.cli verify-chain --store out/store_matching
+{
+  "store": "out/store_matching",
+  "ok": true,
+  "message": "chain ok",
+  "events": 6
+}
+
+$ python3 -m renovote.cli match-query --store out/store_matching
+{
+  "store": "out/store_matching",
+  "chain": {
+    "ok": true,
+    "message": "chain ok",
+    "events": 6
+  },
+  "postings": [
+    {
+      "posting_id": "MP-CANON-DRN-DON-MATCH-01",
+      "variant": "CANON",
+      "allocation_id": "ALC-DRN-DON-MATCH-01",
+      "claim_id": "CLM-DRN-CANON",
+      "section": "DRN",
+      "donor_id": "DON-MATCH-01",
+      "donor_name": "河涌排水护航配捐基金",
+      "amount": 8,
+      "unit": "MV",
+      "from_account": "FIC-MATCH-2185-DON-01",
+      "to_section_account": "FIC-MATCH-2185-SEC-DRN",
+      "decided_at": "2026-12-05T18:00:00+08:00",
+      "source_trace_event_ids": [
+        "EV-DRN-ARR-01",
+        "EV-DRN-ARR-02"
+      ],
+      "posting_kind": "approved_matching_into_fictional_special_account"
+    },
+    {
+      "posting_id": "MP-CANON-WAL-DON-MATCH-02",
+      "variant": "CANON",
+      "allocation_id": "ALC-WAL-DON-MATCH-02",
+      "claim_id": "CLM-WAL-CANON",
+      "section": "WAL",
+      "donor_id": "DON-MATCH-02",
+      "donor_name": "西街围墙同心配捐会",
+      "amount": 4,
+      "unit": "MV",
+      "from_account": "FIC-MATCH-2185-DON-02",
+      "to_section_account": "FIC-MATCH-2185-SEC-WAL",
+      "decided_at": "2026-12-05T18:00:00+08:00",
+      "source_trace_event_ids": [
+        "EV-WAL-ARR-01",
+        "EV-WAL-ARR-02"
+      ],
+      "posting_kind": "approved_matching_into_fictional_special_account"
+    }
+  ],
+  "transfers": [
+    {
+      "transfer_id": "MT-CANON-DRN",
+      "variant": "CANON",
+      "section": "DRN",
+      "claim_id": "CLM-DRN-CANON",
+      "amount": 8,
+      "unit": "MV",
+      "from_section_account": "FIC-MATCH-2185-SEC-DRN",
+      "payee_no": "PAYEE-001",
+      "payee_name": "城东排水工程队（指定队）",
+      "decision_status": "READY_TO_TRANSFER",
+      "reason_codes": [],
+      "required_net": 8,
+      "allocated": 8,
+      "decided_at": "2026-12-05T18:00:00+08:00",
+      "status": "EXECUTED",
+      "to_account_hint": "合成链付款柜账户 FIC-2184-0001（虚构）",
+      "note": "排水已足额覆盖净申领，向指定队转入"
+    },
+    {
+      "transfer_id": "MT-CANON-WAL",
+      "variant": "CANON",
+      "section": "WAL",
+      "claim_id": "CLM-WAL-CANON",
+      "amount": 4,
+      "unit": "MV",
+      "from_section_account": "FIC-MATCH-2185-SEC-WAL",
+      "payee_no": "PAYEE-002",
+      "payee_name": "老街围墙修缮班",
+      "decision_status": "READY_TO_TRANSFER",
+      "reason_codes": [],
+      "required_net": 8,
+      "allocated": 4,
+      "decided_at": "2026-12-05T18:00:00+08:00",
+      "status": "EXECUTED",
+      "to_account_hint": "合成链付款柜账户 FIC-2184-0002（虚构）",
+      "note": "围栏/柔性工段允许少领，按核定分摊额转入"
+    }
+  ],
+  "total_posted": 12,
+  "total_transferred_executed": 12
+}
+
+$ python3 -m renovote.cli verify-chain --store out/matching_scenarios/REPLAY-REFUND-ONLY/store
+{
+  "store": "out/matching_scenarios/REPLAY-REFUND-ONLY/store",
+  "ok": true,
+  "message": "chain ok",
+  "events": 6
+}
+
+$ python3 -m renovote.cli verify-chain --store out/matching_scenarios/REPLAY-RESTORE-REVOKE/store
+{
+  "store": "out/matching_scenarios/REPLAY-RESTORE-REVOKE/store",
+  "ok": true,
+  "message": "chain ok",
+  "events": 5
+}
+== 5/6 全新进程重开查询：按提案号 / 收款号 / 收款方 / 链校验 ==
 
 $ python3 -m renovote.cli query --proposal P-LNW --store out/store_main
 {
@@ -107,7 +335,7 @@ $ python3 -m renovote.cli query --proposal P-LNW --store out/store_main
       "proposal_no": "P-LNW",
       "revision": "rev-1",
       "title": "左排水 + 夜灯 + 围墙修缮 成套包（封票前公布整包）",
-      "issued_at": "2026-12-04T15:36:58+00:00",
+      "issued_at": "2026-12-05T08:38:16+00:00",
       "status": "authorized",
       "consent_basis": {
         "rule": "atomic whole-package strict majority; no cross-ballot item stitching",
@@ -240,10 +468,10 @@ $ python3 -m renovote.cli query --proposal P-LNW --store out/store_main
         "consumed": 4200,
         "remaining_after": 0
       },
-      "issued_at": "2026-12-04T15:36:58+00:00",
+      "issued_at": "2026-12-05T08:38:16+00:00",
       "cabinet_no": "PAY-CAB-2184",
-      "voucher_hash": "0b0154b114e7c8bb2832999cfa2397327d6b0b25cb1854caeb2ff5ccab4516a9",
-      "verify_code": "2afd6515d7aa886798f1"
+      "voucher_hash": "adc736e3525cae2da5f70ec3152a81ba8d1e01cb0bf1eaa2c9af75323449c730",
+      "verify_code": "86209885c86e86eafe89"
     },
     {
       "voucher_no": "RCPT-2026-0002",
@@ -284,10 +512,10 @@ $ python3 -m renovote.cli query --proposal P-LNW --store out/store_main
         "consumed": 1800,
         "remaining_after": 0
       },
-      "issued_at": "2026-12-04T15:36:58+00:00",
+      "issued_at": "2026-12-05T08:38:16+00:00",
       "cabinet_no": "PAY-CAB-2184",
-      "voucher_hash": "2c9e0c6a6991d8beadc0dd83e78b0db31b634e7bbaf7d66e40445883873e6eb9",
-      "verify_code": "edb7f7bcec7a0b864060"
+      "voucher_hash": "4dc9cef14b1a2bad60231795abf178ff35716952b2c3c6deb3b297ca72982291",
+      "verify_code": "bf71d14a03a879c3b9c1"
     }
   ],
   "consumptions": [
@@ -313,7 +541,7 @@ $ python3 -m renovote.cli query --proposal P-LNW --store out/store_main
     }
   ],
   "total_paid": 6000,
-  "chain_head": "6910703f16e225e58bab8ed4f96a539bd4bc76b789108b672bdf0b49475132de"
+  "chain_head": "c427f0312b61532fee435f3a53b3bdfe4937a00b7b0f28e9a64efedf6dde3103"
 }
 
 $ python3 -m renovote.cli query --receipt RCPT-2026-0001 --store out/store_main
@@ -362,10 +590,10 @@ $ python3 -m renovote.cli query --receipt RCPT-2026-0001 --store out/store_main
       "consumed": 4200,
       "remaining_after": 0
     },
-    "issued_at": "2026-12-04T15:36:58+00:00",
+    "issued_at": "2026-12-05T08:38:16+00:00",
     "cabinet_no": "PAY-CAB-2184",
-    "voucher_hash": "0b0154b114e7c8bb2832999cfa2397327d6b0b25cb1854caeb2ff5ccab4516a9",
-    "verify_code": "2afd6515d7aa886798f1"
+    "voucher_hash": "adc736e3525cae2da5f70ec3152a81ba8d1e01cb0bf1eaa2c9af75323449c730",
+    "verify_code": "86209885c86e86eafe89"
   },
   "seal_verification": {
     "ok": true,
@@ -419,10 +647,10 @@ $ python3 -m renovote.cli query --receipt RCPT-2026-0002 --store out/store_main
       "consumed": 1800,
       "remaining_after": 0
     },
-    "issued_at": "2026-12-04T15:36:58+00:00",
+    "issued_at": "2026-12-05T08:38:16+00:00",
     "cabinet_no": "PAY-CAB-2184",
-    "voucher_hash": "2c9e0c6a6991d8beadc0dd83e78b0db31b634e7bbaf7d66e40445883873e6eb9",
-    "verify_code": "edb7f7bcec7a0b864060"
+    "voucher_hash": "4dc9cef14b1a2bad60231795abf178ff35716952b2c3c6deb3b297ca72982291",
+    "verify_code": "bf71d14a03a879c3b9c1"
   },
   "seal_verification": {
     "ok": true,
@@ -476,10 +704,10 @@ $ python3 -m renovote.cli query --payee PAYEE-002 --store out/store_main
         "consumed": 1800,
         "remaining_after": 0
       },
-      "issued_at": "2026-12-04T15:36:58+00:00",
+      "issued_at": "2026-12-05T08:38:16+00:00",
       "cabinet_no": "PAY-CAB-2184",
-      "voucher_hash": "2c9e0c6a6991d8beadc0dd83e78b0db31b634e7bbaf7d66e40445883873e6eb9",
-      "verify_code": "edb7f7bcec7a0b864060"
+      "voucher_hash": "4dc9cef14b1a2bad60231795abf178ff35716952b2c3c6deb3b297ca72982291",
+      "verify_code": "bf71d14a03a879c3b9c1"
     }
   ],
   "total_paid": 1800
@@ -539,10 +767,10 @@ $ python3 -m renovote.cli query --receipt RCPT-LATE-2026-0001 --store out/store_
       "consumed": 4050,
       "remaining_after": 0
     },
-    "issued_at": "2026-12-04T15:36:58+00:00",
+    "issued_at": "2026-12-05T08:38:16+00:00",
     "cabinet_no": "PAY-CAB-2184",
-    "voucher_hash": "373d3765a2c31cc04b2736e4b51addb7738c8217f8d80f775dd31c7682d02243",
-    "verify_code": "08ba0c1546ff29ea6d8e"
+    "voucher_hash": "724ad41624670b6b1851f43764b9fc30c4f9d32cd873431d4265c4afd4296dc4",
+    "verify_code": "72f0a905166b3d6e5edb"
   },
   "seal_verification": {
     "ok": true,
@@ -557,7 +785,7 @@ $ python3 -m renovote.cli verify-chain --store out/store_late
   "message": "chain ok",
   "events": 6
 }
-== 5/5 直接导入新投票与新验收（CLI 导入路径） ==
+== 6/6 直接导入新投票与新验收（CLI 导入路径） ==
 
 $ python3 -m renovote.cli import-vote --file data/import/new_vote.json --store out/store_imports
 {
@@ -588,3 +816,4 @@ $ python3 -m renovote.cli verify-chain --store out/store_imports
 
 全部完成。完整日志：out/demo_output.txt
 关键报告：out/demo_report.json、out/authorization_baseline.json、out/late_branch_report.json
+配捐清算：out/matching_answer.json、out/matching_clearing_report.json、out/配捐清算结论.md、out/store_matching/

@@ -1,12 +1,17 @@
 # 街坊修缮预算：成套授权 + 付款柜复核（练习 2184）
 
-离线、纯 Python 标准库实现的一套**可复核的成套授权与施工付款凭据系统**。
-输入严格限定为 **6 个工项、20 张票**，金额全部使用虚构记账单位 **CU**。
-运行 `./run_demo.sh` 即可重建数据、跑 17 项单元验收、执行 53 项端到端判定并打印重开查询。
+离线、纯 Python 标准库实现的一套**可复核的成套授权与施工付款凭据系统**，
+并在其上新增 **练习 2185：离线修缮账 · 配捐清算**（配捐柜、捐方用途/截止/上限、
+净付款去重与退款净额、批次分账与两次突变复办）。
+输入严格限定为 **6 个工项、20 张票**，金额全部使用虚构记账单位 **CU**；
+2185 配捐层使用独立抽象单位 **MV（题面“值”）**。
+运行 `./run_demo.sh` 即可重建数据、跑 **40 项**单元验收（2184 的 17 项 + 2185 的 23 项）、
+执行 53 项 2184 端到端判定与 22 项 2185 配捐检查并打印重开查询。
 
 ```bash
 ./run_demo.sh                 # 一键全流程（约 1 秒，无第三方依赖）
-python3 -m renovote.cli demo  # 只跑端到端情景，证据写入 out/
+python3 -m renovote.cli demo  # 只跑 2184 端到端情景，证据写入 out/
+python3 -m renovote.cli match-clear   # 只跑 2185 配捐清算（旧收款号查验+一套批次+两次复办）
 python3 -m unittest discover -s tests -v
 ```
 
@@ -205,13 +210,23 @@ renovote/            # 纯标准库包
   cabinet.py         # 付款资格判定、凭据签发/验真、预算行消耗
   store.py           # JSON 状态 + chain.jsonl 事件链 + 提案号/收款号/收款方查询
   late.py            # 迟来替代审计、新票/新验收导入、修正授权、替代付款闭环
+  matching.py        # 【2185】配捐清算柜：旧收款号核验、源账去重/净额/退款时间线、
+                     #   捐方用途/截止/上限、批次分账、虚构专账入账与足额划转闸门、两次复办
   demo.py            # 53 项端到端判定编排
-  cli.py             # demo/authorize/query/verify-chain/late/verify-ballots
-scripts/build_fixtures.py  # 确定性再生成 data/（含签名）
+  cli.py             # demo/authorize/query/verify-chain/late/verify-ballots/
+                     #   import-vote/import-acceptance/match-clear/match-query
+scripts/build_fixtures.py  # 确定性再生成 data/（含签名；含 data/matching/ 配捐夹具）
 data/                # 六个工项、二十张票、提案、收款方、工作量/验收、申请、迟来替代、导入文件、虚构密钥
-tests/test_exercise.py     # 17 个 unittest 验收（含突变与泛化匹配）
+data/matching/       # 【2185】配捐轮次、两家捐方授权、源账事件（到账/转发/退款/恢复）、两次复办变体
+tests/test_exercise.py     # 2184 的 17 个 unittest 验收（含突变与泛化匹配）
+tests/test_matching.py     # 【2185】23 个 unittest 验收（核验门、去重、净额时序、分账、复办、服务门面、端到端产物）
 out/                 # 运行产物：授权书、凭据、突变决策、查询结果、各分支存储与哈希链、demo_report.json
-run_demo.sh          # 一键复跑
+out/matching_answer.json      # 【2185】开场问题的结构化答案与关键数字
+out/配捐清算结论.md           # 【2185】人读结论（原额/各次到账/分账/未办余额/退款退出时点）
+out/matching_clearing_report.json  # 【2185】完整清算报告（含 22 项检查与两次复办）
+out/store_matching/           # 【2185】唯一一套基准离线清算专账 + chain.jsonl
+out/matching_scenarios/       # 【2185】两次复办各自的 report.json 与哈希链存储
+run_demo.sh          # 一键复跑（含 2185 配捐清算段）
 ```
 
 复核入口建议顺序：
@@ -220,6 +235,78 @@ run_demo.sh          # 一键复跑
 2. `python3 -m renovote.cli demo`（末尾应见 `53/53 项检查通过；总判定 ALL PASS`，退出码 0）；
 3. 查看 `out/demo_report.json` 的 `checks`（每条 name/ok/detail）与 `artifacts` 路径；
 4. 用第 4、5 节的 CLI 查询命令在**新进程**中按提案号/收款号复核凭据与消耗；
-5. `python3 -m renovote.cli verify-chain --store out/store_main` 与 `--store out/store_late` 校验链完整性。
+5. `python3 -m renovote.cli verify-chain --store out/store_main` 与 `--store out/store_late` 校验链完整性；
+6. 运行 `python3 -m renovote.cli match-clear`（应见 `配捐清算检查 22/22 通过`，退出码 0），
+   读 `out/配捐清算结论.md` 与 `out/matching_answer.json`，并用
+   `python3 -m renovote.cli match-query --store out/store_matching` 重开配捐专账、
+   `python3 -m renovote.cli verify-chain --store out/store_matching` 校验链。
 
-所有金额单位均为虚构记账单位 CU；密钥与账户提示均为演练用虚构值。
+所有金额单位均为虚构记账单位 CU；2185 配捐层的“值/MV”同为虚构演练单位；密钥与账户提示均为演练用虚构值。
+
+---
+
+## 7. 配捐清算层（练习 2185：离线修缮账新增配捐清算）
+
+开场问题：**修缮款已付，合作社还能向哪家配捐方申领？** 本节是 2184 付款柜之上的
+第二层离线清算：付款柜证明“修缮款真的付过且命中链上预算行”，配捐柜只把
+**有据可核的净付款**按工段归集后交给捐方配捐。全部逻辑在 `renovote/matching.py`，
+夹具在 `data/matching/`（由 `scripts/build_fixtures.py` 确定性生成，捐方授权与源凭据均带
+SHA-256 哈希 + HMAC 封印），**只建一套基准离线清算**（`out/store_matching/`），
+两次突变按既有 2184 惯例各复办一次、各自留报告与哈希链。
+
+### 7.1 题面要点 → 落地 → 证据
+
+| 题目要点 | 落地方式 | 证据 |
+|---|---|---|
+| 先按**一个旧收款号**查验付款凭据和对应的链上预算行 | `verify_legacy_gate` 新进程打开 `out/store_main`，对 `RCPT-2026-0001` 复验 `voucher_hash`/`verify_code`、校验主链，并取出 `voucher_issued` 链事件里的 DRN 预算行（批准 4200 / 已耗 4200 / 余 0）；同时锚定围墙 `RCPT-2026-0002`（WAL 1800） | `matching_clearing_report.json → legacy_gate`（`ok=true`，5 项门检查全过）；测试 `LegacyGateTest` |
+| 有据可核的**净付款**交给配捐柜、归集到具体工段 | 源账事件按工段汇总“原额（各次到账）− 退款 + 恢复”，每笔到账验封印；申领带 `source_trace` 逐笔回溯收款号/渠道/时间 | `report.canonical.source_netting`、`claims[].source_trace`；`tests/test_matching.py::SourceNettingTest` |
+| 同一笔款可在不同渠道传递；转发同一份收款凭据**不足以追加配捐** | `receipt_forward` 只作渠道中继：按 `receipt_no` + 原凭据哈希/封印比对，去重排除（围墙 11:31 经第二渠道转发的 `RCPT-WAL-20261205-02` 3 值被剔除）；引擎对重复到账/失配转发也会报错 | `source_netting.duplicate_forwards`（1 条，`excluded_from_net=true`）；检查 `forwarded_same_receipt_deduplicated_once` |
+| **仅有成套预算**不足以追加配捐 | 证据登记册里只引用授权书 `AUTH-LH-2026-Q4-P-LNW@rev-1` 的申领判 `REJECTED / BUDGET_PACKAGE_NOT_PAYMENT_EVIDENCE`——预算授权不是付款凭据 | `report.evidence_trap_decisions[0]`；`TrapClaimTest` |
+| 配捐柜接收各捐方的**用途、结算截止、最多实拨数额**，为通过核定的申领实际入虚构专账 | 两家捐方授权（`data/matching/donors.json`，带封印）；`grant_state` 在批次时刻机检用途工段、`round_id`、截止、许可状态与封印；`execute_clearing` 把每笔分摊写成 `matching_posting`（捐方专账 → 工段专账 `FIC-MATCH-2185-SEC-*`）并追加哈希链 | `out/store_matching/matching_postings.json`（2 笔共 12 值）、`chain.jsonl`（6 事件，`verify-chain` ok）；`match-query` |
+| 办一笔有真实净付款、捐方确能承担的到账，并按工段查回分摊来源 | 排水两笔真实到账 `RCPT-DRN-20261205-01`=3（09:44 入链）+ `RCPT-DRN-20261205-02`=5（**15:40 午后末笔入链**）= 净 8；唯一用途匹配且上限恰为 8 的 `DON-MATCH-01` 全额承担；分摊行带全部 `source_trace_event_ids` | 基准报告 `canonical.allocation.allocations`；结论表第二行 |
+| 只在源账登记**部分退款**，复办一次 | 复办一 `REPLAY-REFUND-ONLY`：源账追加退款 `EV-DRN-REF-01`（DRN 2 值，16:40 登记，`registered_in=source_ledger_only`，配捐柜不另收退款单、只读源账）；同一服务在 18:00 重算 | `out/matching_scenarios/REPLAY-REFUND-ONLY/report.json` |
+| 恢复来源而**只撤一名捐方的用途许可**，复办一次 | 复办二 `REPLAY-RESTORE-REVOKE`：源账补记 `refund_reversal`（17:10 恢复 2，DRN 净额回到 8），授权覆盖仅把 `DON-MATCH-01` 置 `revoked`（17:20）；另一家 `DON-MATCH-02` 不动 | `out/matching_scenarios/REPLAY-RESTORE-REVOKE/report.json` |
+| 围墙已通过源额核定，上午有资格直接领八值；接受末班内领、允许少领 | WAL 两笔上午到账 5+3，11:00 源额核定净 8；批次中其可用捐方 `DON-MATCH-02` 上限仅 4 → 按“允许少领”核拨 4 并转 `PAYEE-002`，未办余额 4 | 答案 `canonical_batch.WAL`；检查 `canonical_wal_4_from_DON_MATCH_02_underclaim_transferred` |
+| 排水末笔午后才入链、合计八值、**只能用当轮配捐总盘** | 时间线断言 11:00 与 15:39:59 可核仅 3、15:40 起为 8；引用 2026-11 旧盘 `POOL-MATCH-202611`（截止 11-30）的申领判 `REJECTED / POOL_NOT_CURRENT_ROUND`；分配只认 `MATCH-CLEAR-20261205` 当轮授权 | `SourceNettingTest::test_drn_timing...`；`evidence_trap_decisions[1]` |
+| 两家同时承诺合计**十二值**的盘子，今天使用才有效 | `POOL-MATCH-20261205=12` = DON-MATCH-01 上限 8（排水专项）+ DON-MATCH-02 上限 4（围墙专项）；所有授权 `settlement_deadline=2026-12-05T23:59:59+08:00`，批次截止 18:00 | `donors.json`、`clearing_round.json.pool`；检查 `two_donors_joint_pool_is_12` |
+| 可随到随拨，也可等后段凭据再批次内分账；交给所选服务；只需一套离线清算 | 所选服务 `renovote.matching.MatchingClearingService` 采用 **`batch_split_after_last_evidence`**（等 15:40 末笔入链，18:00 批次内按“刚性足额工段优先、捐方 id 序、用途/上限”确定性分账）；另给 `streaming_preview` 两个检查点（11:00 排水仅 3 且划转被 `BLOCKED_PENDING_LAST_RECEIPT` 闸门拦住、15:40 终局）证明随到随拨终局相同、仅时点不同；不另建第二套系统 | 报告 `streaming_preview`；`StreamingPreviewTest`；唯一基准库 `out/store_matching/` |
+| 排水只有**足额**才可向指定队转入 | 分配后对 `full_funding_required` 工段设划转闸门：基准 DRN 8/8 → `MT-CANON-DRN EXECUTED 8 → PAYEE-001 城东排水工程队`；复办二 DRN 0 → `BLOCKED_NOT_FULL`（已入专账的部分不转队）；合成用例验证短款 5/8 时 `BLOCKED_NOT_FULL` | `matching_transfers.json`；`AllocationRuleTest::test_rigid_claim_short_of_cap_is_blocked...` |
+| 查原额、各次到账、未办余额、退款部分何时退出可申领余额 | 答案/结论逐列给出：原额（WAL 8=5+3、DRN 8=3+5）、各次到账回执号与时点、`unhandled_balance`（WAL 4 / DRN 0）、退款退出时点 **2026-12-05T16:40:00+08:00**（源账退款登记时刻，余额 8→6） | `out/matching_answer.json`、`out/配捐清算结论.md`、报告 `source_netting.refund_exits` |
+
+### 7.2 清算结果（基准批次，2026-12-05）
+
+| 工段 | 原额/各次到账 | 可核净付款 | 配捐分摊 | 未办余额 | 专账→施工队 |
+|---|---|---:|---|---:|---|
+| 围墙 WAL | 8：`RCPT-WAL-20261205-01` 5（09:12 入链）+ `RCPT-WAL-20261205-02` 3（10:24）；1 笔同号转发去重 | 8（11:00 源额核定） | `DON-MATCH-02` 西街围墙同心配捐会 **4**（上限 4，用途限 WAL；少领允许） | **4** | `EXECUTED 4 → PAYEE-002 老街围墙修缮班` |
+| 排水 DRN | 8：`RCPT-DRN-20261205-01` 3（09:44）+ `RCPT-DRN-20261205-02` 5（**15:40 入链**） | 8（15:40 证据齐） | `DON-MATCH-01` 河涌排水护航配捐基金 **8**（上限 8，用途限 DRN，恰好承担） | 0 | `EXECUTED 8 → PAYEE-001 城东排水工程队（指定队）`（足额才转） |
+
+12 值当日盘子（8+4）**全部核拨、两家上限用满**。
+
+**对开场问题的回答**：在这套已验旧凭据、只认真实净付款的当日批次清算下，合作社能确定性申领到账的配捐方是
+**`DON-MATCH-01`（排水专项，8 值足额并转入指定排水队）与 `DON-MATCH-02`（围墙专项，按上限少领 4 值）**；
+12 值盘子当日用满后，基准情形下今日已无第三家或余量可追加，围墙剩余 4 值须等后续轮次，
+且不能把围墙/排水的专项用途额度跨工段拼接（与 2184“禁止拼票”同一纪律）。
+两次复办给出动态边界：
+
+- **退款复办**：2 值退款 16:40 只在源账登记，**自该登记时刻起退出排水可申领余额（8→6）**；
+  18:00 复办按净额 6 向 DON-MATCH-01 核拨 6 并足额转队；其上限余 2 但对应净付款已退，不得为退款追加。
+- **撤许可复办**：17:10 源账恢复使排水净额回到 8；17:20 仅撤 DON-MATCH-01 的用途许可后，
+  排水无合格捐方、8 值不得转指定队；DON-MATCH-02 的围墙 4 值照常——此时**唯一仍可办理的配捐渠道是 DON-MATCH-02（仅围墙）**。
+
+### 7.3 复跑与复核命令
+
+```bash
+python3 scripts/build_fixtures.py            # 重新生成 data/（含 data/matching/ 封印夹具）
+python3 -m unittest discover -s tests -v     # 40 项（17 + 23）
+python3 -m renovote.cli match-clear          # 跑 2185 全套，写 out/ 证据，22/22 检查
+python3 -m renovote.cli match-query --store out/store_matching
+python3 -m renovote.cli verify-chain --store out/store_matching
+python3 -m renovote.cli verify-chain --store out/matching_scenarios/REPLAY-REFUND-ONLY/store
+python3 -m renovote.cli verify-chain --store out/matching_scenarios/REPLAY-RESTORE-REVOKE/store
+# 人读结论：out/配捐清算结论.md；机器答案：out/matching_answer.json
+```
+
+> 设计立场：配捐清算器与 2184 付款柜一样是**纯函数判定 + 可持久化哈希链**两层；
+> 分配算法不认识任何具体捐方/工段 ID（测试用全新杜撰 ID `SECTION-FUTURE-9`/`D-FUTURE-A` 验证泛化），
+> 数字全部来自 `data/matching/` 夹具，突变通过“追加源账事件 + 覆盖捐方许可”表达，
+> 因而两次复办与基准共用同一套离线清算代码，不存在第二套实现。

@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from renovote.crypto import sign_payload  # noqa: E402
+from renovote.crypto import hmac_hex, sha256_obj, sign_payload  # noqa: E402
 from renovote.repository import dump_json  # noqa: E402
 
 DATA = ROOT / "data"
@@ -451,5 +451,284 @@ new_acceptance = {
 }
 dump_json(IMPORT / "new_acceptance.json", new_acceptance)
 
+# ============================================ 配捐清算层（练习 2185） =====
+# 离线修缮账新增“配捐清算”：以题面抽象单位“值（MV）”记账，业务日固定为
+# 2026-12-05（与运行环境日期一致）。旧收款号 RCPT-2026-0001/0002 仍由
+# 2184 付款柜存储 out/store_main 提供封印、哈希链与链上预算行核验锚点。
+MATCH_DIR = DATA / "matching"
+MATCH_DIR.mkdir(parents=True, exist_ok=True)
+MATCHING_KEY = "fictional-matching-clearing-hmac-key-2185"
+MV_ROUND = "MATCH-CLEAR-20261205"
+MV_DEADLINE = "2026-12-05T23:59:59+08:00"
+MV_CUTOFF = "2026-12-05T18:00:00+08:00"
+
+dump_json(MATCH_DIR / "keys.json", {
+    "matching_hmac_key": MATCHING_KEY,
+    "note": "虚构配捐清算密钥，随数据公开，仅用于源收款凭据与捐方用途授权的防篡改复核",
+})
+
+clearing_round = {
+    "exercise_id": "2185",
+    "feature": "离线修缮账 · 新增配捐清算",
+    "round_id": MV_ROUND,
+    "business_date": "2026-12-05",
+    "timezone": "+08:00",
+    "unit": "MV",
+    "unit_label": "配捐值（题面所称“值”，虚构记账单位；与 2184 的 CU 分层，互不换算）",
+    "cabinet_no": "MATCH-CAB-2185",
+    "selected_service": "renovote.matching.MatchingClearingService",
+    "clearing_policy": "batch_split_after_last_evidence",
+    "policy_text": (
+        "所选服务采用“等一天内后一段凭据入链后，在批次内分账”：排水末笔收款午后 "
+        "15:40 才入链，且排水只有足额才可向指定队转入，故以 18:00 为批次截止，"
+        "汇总围墙/排水两段经核净付款，再按各捐方用途、结算截止与最多实拨数额分账；"
+        "“随到随拨”另由 streaming_preview 给出同口径轨迹，不是第二套清算。"
+    ),
+    "batch_cutoff_at": MV_CUTOFF,
+    "settlement_deadline": MV_DEADLINE,
+    "pool": {
+        "pool_id": "POOL-MATCH-20261205",
+        "name": "两家捐方同时承诺的当日合计配捐盘",
+        "committed_total": 12,
+        "valid_on": "2026-12-05",
+        "deadline": MV_DEADLINE,
+        "scope": "current_round_only",
+        "rule": "合计十二值，今天使用才有效；排水只能用当轮配捐总盘，不得跨轮挪用",
+    },
+    "prior_pools": [
+        {"pool_id": "POOL-MATCH-202611", "committed_total": 20,
+         "deadline": "2026-11-30T23:59:59+08:00", "status": "expired",
+         "note": "上一轮配捐盘，结算截止已过，任何申领都不得动用"},
+    ],
+    "sections": [
+        {
+            "section": "WAL", "name": "围墙修缮",
+            "legacy_anchor_receipt": "RCPT-2026-0002", "legacy_item_code": "WAL",
+            "designated_payee_no": "PAYEE-002",
+            "designated_payee_name": "老街围墙修缮班",
+            "morning_source_verified_at": "2026-12-05T11:00:00+08:00",
+            "morning_eligible_direct_claim": 8,
+            "accept_last_batch": True,
+            "allow_underclaim": True,
+            "full_funding_required": False,
+            "rules_note": "围墙已通过源额核定，上午有资格直接领取八值；接受末班内领，也允许少领",
+        },
+        {
+            "section": "DRN", "name": "排水改造",
+            "legacy_anchor_receipt": "RCPT-2026-0001", "legacy_item_code": "DRN",
+            "designated_payee_no": "PAYEE-001",
+            "designated_payee_name": "城东排水工程队（指定队）",
+            "last_receipt_paid_at": "2026-12-05T15:18:00+08:00",
+            "last_chain_entered_at": "2026-12-05T15:40:00+08:00",
+            "verified_total": 8,
+            "accept_last_batch": True,
+            "allow_underclaim": False,
+            "full_funding_required": True,
+            "rules_note": "排水末笔收款午后才入链，合计八值，只能用当轮配捐总盘；只有足额才可向指定队转入",
+        },
+    ],
+    "legacy_gate": {
+        "primary_receipt_no": "RCPT-2026-0001",
+        "store_rel": "out/store_main",
+        "also_verify": ["RCPT-2026-0002"],
+        "instruction": "先按一个旧收款号查验付款凭据封印、哈希链与对应的链上预算行",
+    },
+    "evidence_rules": [
+        "配捐只认真实、带封印且入哈希链的净付款；成套预算授权本身不是付款凭据",
+        "同一收款号经不同渠道传递/转发只计一次（收款号 + 凭据哈希去重）",
+        "部分退款只在源账登记；自退款登记时刻起按实际净额核可申领余量",
+        "捐方用途许可、结算截止、最多实拨数额三项同时满足，申领才通过核定",
+        "排水须足额覆盖净申领额才可向指定队转入；围墙可末班内领、可少领",
+    ],
+    "trap_claims": [
+        {"claim_id": "CLM-WAL-BUDGET-ONLY", "section": "WAL", "presented_amount": 8,
+         "evidence_kind": "budget_authorization", "cited_ref": "AUTH-LH-2026-Q4-P-LNW@rev-1",
+         "note": "只有成套预算与逐行额度，没有任何付款收款号；成套预算不足以追加配捐"},
+        {"claim_id": "CLM-DRN-OLD-POOL", "section": "DRN", "presented_amount": 8,
+         "evidence_kind": "expired_pool", "cited_ref": "POOL-MATCH-202611",
+         "note": "试图动用 2026-11 已截止的旧配捐盘；排水只能用当轮总盘"},
+    ],
+}
+dump_json(MATCH_DIR / "clearing_round.json", clearing_round)
+
+
+def seal_matching_receipt(ev: dict) -> dict:
+    """Seal a source payment receipt the same way the 2184 cabinet seals vouchers."""
+    content = {k: v for k, v in ev.items() if k not in ("receipt_hash", "receipt_seal")}
+    h = sha256_obj(content)
+    ev["receipt_hash"] = h
+    ev["receipt_seal"] = hmac_hex(
+        MATCHING_KEY, f"{ev['receipt_no']}|{h}|{ev['amount']}|{ev['section']}"
+    )[:20]
+    return ev
+
+
+wal_a1 = seal_matching_receipt({
+    "event_id": "EV-WAL-ARR-01", "type": "payment_arrival", "round_id": MV_ROUND,
+    "receipt_no": "RCPT-WAL-20261205-01", "section": "WAL", "amount": 5, "unit": "MV",
+    "channel": "修缮付款柜直付（离线修缮账）", "payee_no": "PAYEE-002",
+    "paid_at": "2026-12-05T09:05:00+08:00", "chain_entered_at": "2026-12-05T09:12:00+08:00",
+    "legacy_anchor_receipt": "RCPT-2026-0002",
+    "note": "围墙上午首笔净付款到账 5 值",
+})
+wal_a2 = seal_matching_receipt({
+    "event_id": "EV-WAL-ARR-02", "type": "payment_arrival", "round_id": MV_ROUND,
+    "receipt_no": "RCPT-WAL-20261205-02", "section": "WAL", "amount": 3, "unit": "MV",
+    "channel": "合作社归集入账", "payee_no": "PAYEE-002",
+    "paid_at": "2026-12-05T10:18:00+08:00", "chain_entered_at": "2026-12-05T10:24:00+08:00",
+    "legacy_anchor_receipt": "RCPT-2026-0002",
+    "note": "围墙上午第二笔 3 值；两笔合计 8，11:00 通过源额核定",
+})
+wal_forward = {
+    "event_id": "EV-WAL-FWD-03", "type": "receipt_forward", "round_id": MV_ROUND,
+    "receipt_no": wal_a2["receipt_no"], "section": "WAL", "amount": wal_a2["amount"],
+    "unit": "MV", "channel": "第二渠道转发（商户代收通道）",
+    "relayed_at": "2026-12-05T11:30:00+08:00", "chain_entered_at": "2026-12-05T11:31:00+08:00",
+    "original_event_id": wal_a2["event_id"], "forwarded_from_channel": wal_a2["channel"],
+    "receipt_hash": wal_a2["receipt_hash"], "receipt_seal": wal_a2["receipt_seal"],
+    "note": "同一笔款经不同渠道传递：转发同一份收款凭据；去重后不新增可配净额",
+}
+drn_a1 = seal_matching_receipt({
+    "event_id": "EV-DRN-ARR-01", "type": "payment_arrival", "round_id": MV_ROUND,
+    "receipt_no": "RCPT-DRN-20261205-01", "section": "DRN", "amount": 3, "unit": "MV",
+    "channel": "修缮付款柜直付（离线修缮账）", "payee_no": "PAYEE-001",
+    "paid_at": "2026-12-05T09:38:00+08:00", "chain_entered_at": "2026-12-05T09:44:00+08:00",
+    "legacy_anchor_receipt": "RCPT-2026-0001",
+    "note": "排水上午首笔 3 值；此时末笔未到，排水可核净额仅 3",
+})
+drn_a2 = seal_matching_receipt({
+    "event_id": "EV-DRN-ARR-02", "type": "payment_arrival", "round_id": MV_ROUND,
+    "receipt_no": "RCPT-DRN-20261205-02", "section": "DRN", "amount": 5, "unit": "MV",
+    "channel": "链上预算行回填（午后末笔）", "payee_no": "PAYEE-001",
+    "paid_at": "2026-12-05T15:18:00+08:00", "chain_entered_at": "2026-12-05T15:40:00+08:00",
+    "legacy_anchor_receipt": "RCPT-2026-0001",
+    "note": "排水末笔收款午后才入链 15:40；3+5 合计八值，排水证据此刻才齐",
+})
+source_ledger = {
+    "round_id": MV_ROUND,
+    "unit": "MV",
+    "unit_label": "配捐值",
+    "ledger_name": "离线修缮账 · 配捐源账（有据可核净付款归集到工段）",
+    "dedup_rule": "同一 receipt_no 的付款到达只计一次；receipt_forward 仅为渠道传递，不产生新净额",
+    "events": [wal_a1, wal_a2, wal_forward, drn_a1, drn_a2],
+}
+dump_json(MATCH_DIR / "source_ledger.json", source_ledger)
+
+
+def seal_donor_grant(g: dict) -> dict:
+    # Seal the immutable commitment terms; permission lifecycle (revocation) is
+    # a separate replay mutation and must not invalidate the grant seal.
+    unsealed = {"grant_hash", "grant_verify_code", "permission_status",
+                "permission_granted_at", "revoked_at", "revoke_reason"}
+    content = {k: v for k, v in g.items() if k not in unsealed}
+    h = sha256_obj(content)
+    g["grant_hash"] = h
+    g["grant_verify_code"] = hmac_hex(
+        MATCHING_KEY, f"{g['donor_id']}|{h}|{g['max_disburse']}"
+    )[:20]
+    return g
+
+
+donor_drn = seal_donor_grant({
+    "donor_id": "DON-MATCH-01", "name": "河涌排水护航配捐基金",
+    "kind": "配捐方（排水专项）", "round_id": MV_ROUND,
+    "purpose": "排水改造工段（DRN）有据净付款的配捐用途",
+    "purpose_sections": ["DRN"],
+    "max_disburse": 8, "unit": "MV",
+    "committed_pool_id": "POOL-MATCH-20261205",
+    "settlement_deadline": MV_DEADLINE, "valid_on": "2026-12-05",
+    "permission_status": "active",
+    "permission_granted_at": "2026-12-01T09:00:00+08:00",
+    "special_account_no": "FIC-MATCH-2185-DON-01",
+    "special_account_name": "配捐柜虚构专账·排水捐方（虚构）",
+    "note": "最多实拨 8 值，恰可足额承担排水本批净申领；用途仅限 DRN",
+})
+donor_wal = seal_donor_grant({
+    "donor_id": "DON-MATCH-02", "name": "西街围墙同心配捐会",
+    "kind": "配捐方（围墙专项）", "round_id": MV_ROUND,
+    "purpose": "围墙修缮工段（WAL）有据净付款的配捐用途",
+    "purpose_sections": ["WAL"],
+    "max_disburse": 4, "unit": "MV",
+    "committed_pool_id": "POOL-MATCH-20261205",
+    "settlement_deadline": MV_DEADLINE, "valid_on": "2026-12-05",
+    "permission_status": "active",
+    "permission_granted_at": "2026-12-01T09:30:00+08:00",
+    "special_account_no": "FIC-MATCH-2185-DON-02",
+    "special_account_name": "配捐柜虚构专账·围墙捐方（虚构）",
+    "note": "最多实拨 4 值；围墙允许少领，8 值源额中其余 4 值不在该捐方上限内",
+})
+dump_json(MATCH_DIR / "donors.json", {
+    "round_id": MV_ROUND, "unit": "MV",
+    "pool_id": "POOL-MATCH-20261205",
+    "pool_committed_total": 12,
+    "note": "两家捐方同时承诺合计十二值的当日盘子；8（排水专项）+4（围墙专项）=12",
+    "donors": [donor_drn, donor_wal],
+})
+
+refund_drn_event = {
+    "event_id": "EV-DRN-REF-01", "type": "refund", "round_id": MV_ROUND,
+    "section": "DRN", "amount": 2, "unit": "MV",
+    "against_receipt_no": "RCPT-DRN-20261205-02", "against_event_id": "EV-DRN-ARR-02",
+    "registered_at": "2026-12-05T16:40:00+08:00",
+    "registered_in": "source_ledger_only",
+    "operator": "离线修缮账源账登记（虚构）",
+    "reason": "排水末笔凭据对应工程量核减，退回 2 值；只在源账登记部分退款，配捐柜重读源账复办",
+}
+refund_reversal_event = {
+    "event_id": "EV-DRN-REF-01-REV", "type": "refund_reversal", "round_id": MV_ROUND,
+    "section": "DRN", "amount": 2, "unit": "MV",
+    "against_refund_event": "EV-DRN-REF-01",
+    "registered_at": "2026-12-05T17:10:00+08:00",
+    "registered_in": "source_ledger",
+    "operator": "离线修缮账源账登记（虚构）",
+    "reason": "核减撤销、款项恢复（工程补做），来源恢复；源账补记恢复事件，排水净额回到 8",
+}
+revoke_drn_grant = {
+    "donor_id": "DON-MATCH-01",
+    "permission_status": "revoked",
+    "revoked_at": "2026-12-05T17:20:00+08:00",
+    "revoke_reason": "突变复办：恢复来源后只撤这一名排水捐方的用途许可；另一名围墙捐方许可不动",
+}
+dump_json(MATCH_DIR / "replays.json", {
+    "round_id": MV_ROUND,
+    "note": "两次复办均由同一 MatchingClearingService 重放；变体只追加源账事件/覆盖捐方许可，不改基准夹具",
+    "replays": [
+        {
+            "replay_id": "REPLAY-REFUND-ONLY",
+            "title": "复办一：只在源账登记部分退款，各复办一次",
+            "cutoff_at": MV_CUTOFF,
+            "extra_events": [refund_drn_event],
+            "grant_overrides": [],
+            "key_expectations": {
+                "refund_section": "DRN", "refund_amount": 2,
+                "refund_exit_at": "2026-12-05T16:40:00+08:00",
+                "DRN_net_after_refund": 6,
+                "DRN_allocated": 6, "DRN_transfer_amount": 6,
+                "DON-MATCH-01_cap_remaining": 2,
+                "WAL_allocated": 4,
+            },
+        },
+        {
+            "replay_id": "REPLAY-RESTORE-REVOKE",
+            "title": "复办二：恢复来源，只撤一名捐方的用途许可，各复办一次",
+            "cutoff_at": MV_CUTOFF,
+            "extra_events": [refund_drn_event, refund_reversal_event],
+            "grant_overrides": [revoke_drn_grant],
+            "key_expectations": {
+                "DRN_net_restored": 8,
+                "revoked_donor_id": "DON-MATCH-01",
+                "revoked_at": "2026-12-05T17:20:00+08:00",
+                "DRN_allocated": 0,
+                "DRN_transfer_status": "BLOCKED_NOT_FULL",
+                "WAL_allocated": 4,
+                "still_usable_donor": "DON-MATCH-02",
+            },
+        },
+    ],
+})
+
 print("fixtures written to", DATA)
 print("ballots:", len(ballots), "| new vote V21 + new acceptance WR-DRN-ALT-01 written")
+print("matching fixtures written to", MATCH_DIR,
+      "| round", MV_ROUND, "| donors 2 (pool 12) | source events", len(source_ledger["events"]),
+      "| replays 2")

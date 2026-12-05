@@ -12,7 +12,7 @@
         "proposal_no": "P-LNW",
         "revision": "rev-1",
         "title": "左排水 + 夜灯 + 围墙修缮 成套包（封票前公布整包）",
-        "issued_at": "2026-12-04T15:36:58+00:00",
+        "issued_at": "2026-12-05T08:38:16+00:00",
         "status": "authorized",
         "consent_basis": {
           "rule": "atomic whole-package strict majority; no cross-ballot item stitching",
@@ -145,10 +145,10 @@
           "consumed": 4200,
           "remaining_after": 0
         },
-        "issued_at": "2026-12-04T15:36:58+00:00",
+        "issued_at": "2026-12-05T08:38:16+00:00",
         "cabinet_no": "PAY-CAB-2184",
-        "voucher_hash": "0b0154b114e7c8bb2832999cfa2397327d6b0b25cb1854caeb2ff5ccab4516a9",
-        "verify_code": "2afd6515d7aa886798f1"
+        "voucher_hash": "adc736e3525cae2da5f70ec3152a81ba8d1e01cb0bf1eaa2c9af75323449c730",
+        "verify_code": "86209885c86e86eafe89"
       },
       {
         "voucher_no": "RCPT-2026-0002",
@@ -189,10 +189,10 @@
           "consumed": 1800,
           "remaining_after": 0
         },
-        "issued_at": "2026-12-04T15:36:58+00:00",
+        "issued_at": "2026-12-05T08:38:16+00:00",
         "cabinet_no": "PAY-CAB-2184",
-        "voucher_hash": "2c9e0c6a6991d8beadc0dd83e78b0db31b634e7bbaf7d66e40445883873e6eb9",
-        "verify_code": "edb7f7bcec7a0b864060"
+        "voucher_hash": "4dc9cef14b1a2bad60231795abf178ff35716952b2c3c6deb3b297ca72982291",
+        "verify_code": "bf71d14a03a879c3b9c1"
       }
     ],
     "consumptions": [
@@ -218,7 +218,7 @@
       }
     ],
     "total_paid": 6000,
-    "chain_head": "6910703f16e225e58bab8ed4f96a539bd4bc76b789108b672bdf0b49475132de"
+    "chain_head": "c427f0312b61532fee435f3a53b3bdfe4937a00b7b0f28e9a64efedf6dde3103"
   },
   "by_receipt_RCPT-2026-0001": {
     "query": {
@@ -265,10 +265,10 @@
         "consumed": 4200,
         "remaining_after": 0
       },
-      "issued_at": "2026-12-04T15:36:58+00:00",
+      "issued_at": "2026-12-05T08:38:16+00:00",
       "cabinet_no": "PAY-CAB-2184",
-      "voucher_hash": "0b0154b114e7c8bb2832999cfa2397327d6b0b25cb1854caeb2ff5ccab4516a9",
-      "verify_code": "2afd6515d7aa886798f1"
+      "voucher_hash": "adc736e3525cae2da5f70ec3152a81ba8d1e01cb0bf1eaa2c9af75323449c730",
+      "verify_code": "86209885c86e86eafe89"
     },
     "seal_verification": {
       "ok": true,
@@ -320,10 +320,10 @@
           "consumed": 1800,
           "remaining_after": 0
         },
-        "issued_at": "2026-12-04T15:36:58+00:00",
+        "issued_at": "2026-12-05T08:38:16+00:00",
         "cabinet_no": "PAY-CAB-2184",
-        "voucher_hash": "2c9e0c6a6991d8beadc0dd83e78b0db31b634e7bbaf7d66e40445883873e6eb9",
-        "verify_code": "edb7f7bcec7a0b864060"
+        "voucher_hash": "4dc9cef14b1a2bad60231795abf178ff35716952b2c3c6deb3b297ca72982291",
+        "verify_code": "bf71d14a03a879c3b9c1"
       }
     ],
     "total_paid": 1800

@@ -37,8 +37,8 @@
     "consumed": 4200,
     "remaining_after": 0
   },
-  "issued_at": "2026-12-04T15:36:58+00:00",
+  "issued_at": "2026-12-05T08:38:16+00:00",
   "cabinet_no": "PAY-CAB-2184",
-  "voucher_hash": "0b0154b114e7c8bb2832999cfa2397327d6b0b25cb1854caeb2ff5ccab4516a9",
-  "verify_code": "2afd6515d7aa886798f1"
+  "voucher_hash": "adc736e3525cae2da5f70ec3152a81ba8d1e01cb0bf1eaa2c9af75323449c730",
+  "verify_code": "86209885c86e86eafe89"
 }
